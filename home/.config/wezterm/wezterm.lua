@@ -4,7 +4,7 @@ local config = wezterm.config_builder()
 
 config.default_prog = { "/bin/fish" }
 
-config.font = wezterm.font_with_fallback({ "JetBrains Mono", "LXGW WenKai" })
+config.font = wezterm.font_with_fallback({ "JetBrains Mono Nerd Font", "LXGW WenKai" })
 config.font_size = 12.0
 
 config.window_background_opacity = 0.9

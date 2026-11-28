@@ -7,7 +7,7 @@ history=1
 actions=1
 
 # 字体与文本格式
-font=FiraCode Nerd Font, LXGW WenKai 11
+font=FiraCode Nerd Font Propo, LXGW WenKai 11
 text-alignment=left
 format=<b>%s</b>\n%b
 markup=1

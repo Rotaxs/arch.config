@@ -398,6 +398,7 @@ binds {
     // My own key binds
     Mod+B hotkey-overlay-title="Open/Close waybar" { spawn-sh "pkill -x waybar || ~/.config/waybar/scripts/start.sh"; }
     Mod+S { spawn-sh "python3 $HOME/.config/wofi/scripts/power.py"; }
+    Mod+E { spawn "thunar"; }
     // Mod+Alt+V hotkey-overlay-title="Open clipboard" { spawn "sh" "-c" "cliphist list | fuzzel -d -p ' Clipboard: ' | cliphist decode | wl-copy"; }
     Mod+Alt+V hotkey-overlay-title="Open clipboard" { spawn-sh "python3 $HOME/.config/wofi/scripts/clipboard.py"; }
     Mod+Alt+W hotkey-overlay-title="Change wallpaper" { spawn "sh" "-c" "python3 \"$HOME/.config/wofi/scripts/wallpaper.py\""; }
@@ -446,10 +447,10 @@ binds {
     Mod+Down  { focus-window-down; }
     Mod+Up    { focus-window-up; }
     Mod+Right { focus-column-right; }
-    Mod+H     { focus-column-left; }
-    Mod+J     { focus-window-down; }
-    Mod+K     { focus-window-up; }
-    Mod+L     { focus-column-right; }
+    Mod+H  allow-inhibiting=false   { focus-column-left; }
+    Mod+J  allow-inhibiting=false   { focus-window-down; }
+    Mod+K  allow-inhibiting=false   { focus-window-up; }
+    Mod+L  allow-inhibiting=false   { focus-column-right; }
 
     Mod+Ctrl+Left  { move-column-left; }
     Mod+Ctrl+Down  { move-window-down; }
@@ -500,8 +501,8 @@ binds {
 
     Mod+Page_Down      { focus-workspace-down; }
     Mod+Page_Up        { focus-workspace-up; }
-    Mod+U              { focus-workspace-down; }
-    Mod+I              { focus-workspace-up; }
+    Mod+U allow-inhibiting=false { focus-workspace-down; }
+    Mod+I allow-inhibiting=false { focus-workspace-up; }
     Mod+Ctrl+Page_Down { move-column-to-workspace-down; }
     Mod+Ctrl+Page_Up   { move-column-to-workspace-up; }
     Mod+Ctrl+U         { move-column-to-workspace-down; }
