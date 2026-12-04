@@ -1,3 +1,5 @@
 patch:
-  __include: rime_ice_suggestion:/
-  "menu/page_size": 5 
+  "menu/page_size": 5
+  # 全局禁用单独按 Shift 切换中英文，适用于朙月拼音等方案。
+  "ascii_composer/switch_key/Shift_L": noop
+  "ascii_composer/switch_key/Shift_R": noop
