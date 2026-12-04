@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<actions>
+<action>
+	<icon>utilities-terminal</icon>
+	<name>Open Terminal Here</name>
+	<submenu></submenu>
+	<unique-id>1792201178978370-1</unique-id>
+	<command>exo-open --working-directory %f --launch TerminalEmulator</command>
+	<description>Example for a custom action</description>
+	<range></range>
+	<patterns>*</patterns>
+	<startup-notify/>
+	<directories/>
+</action>
+<action>
+	<icon>edit-paste</icon>
+	<name>粘贴剪贴板图片</name>
+	<submenu></submenu>
+	<unique-id>1796356800000000-1</unique-id>
+	<command>/usr/bin/bash /home/aozu/.config/Thunar/paste-clipboard-image.sh %f</command>
+	<description>将剪贴板中的图片保存到当前文件夹</description>
+	<range></range>
+	<patterns>*</patterns>
+	<directories/>
+	<audio-files/>
+	<image-files/>
+	<other-files/>
+	<text-files/>
+	<video-files/>
+</action>
+</actions>
