@@ -1,113 +1,141 @@
 {
   "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+  "logo": {
+    "type": "iterm",
+    "source": "~/.config/fastfetch/png/arch-5.png",
+    "width": 26,
+    "height": 13,
+    "preserveAspectRatio": true,
+    "padding": {
+      "top": 4,
+      "left": 1,
+      "right": 3
+    }
+  },
   "display": {
-    "separator": " \u001b[34m \u001b[0m",
+    "separator": "  │  ",
     "color": {
-      "keys": "cyan",
-      "title": "blue"
+      "keys": "blue",
+      "title": "bright_blue",
+      "separator": "bright_black"
     },
     "percent": {
-      "type": 2
+      "type": ["num", "bar", "num-color"]
+    },
+    "bar": {
+      "width": 10,
+      "border": null,
+      "char": {
+        "elapsed": "━",
+        "total": "─"
+      },
+      "color": {
+        "elapsed": "cyan",
+        "total": "bright_black"
+      }
     }
   },
   "modules": [
-    "title",
-    "separator",
-
+    {
+      "type": "title",
+      "format": "{#bright_blue}  {user-name}{#bright_black} @ {#bright_cyan}{host-name}{#}"
+    },
     {
       "type": "custom",
-      "format": "\u001b[34m \u001b[31m \u001b[33m \u001b[32m\u001b[0m"
+      "format": "{#bright_black}────────────────────────────────────────────────────────"
     },
-    "break",
-
+    {
+      "type": "custom",
+      "format": "{#bright_blue}╭─ 󰌽  SYSTEM{#}"
+    },
     {
       "type": "os",
-      "key": "  󰣇 OS",
-      "keyColor": "bright_blue"
+      "key": "{#bright_black}├─ {#blue}󰣇  OS      {#}"
     },
     {
       "type": "host",
-      "key": "  󰌢 Host",
-      "keyColor": "bright_blue"
+      "key": "{#bright_black}├─ {#blue}󰌢  Host    {#}"
     },
     {
       "type": "kernel",
-      "key": "  󰒋 Kernel",
-      "keyColor": "bright_blue"
+      "key": "{#bright_black}├─ {#blue}󰒋  Kernel  {#}",
+      "format": "{release}"
     },
     {
       "type": "uptime",
-      "key": "  󰔚 Uptime",
-      "keyColor": "bright_blue"
+      "key": "{#bright_black}├─ {#blue}󰔚  Uptime  {#}"
     },
     {
       "type": "packages",
-      "key": "  󰏖 Packages",
-      "keyColor": "bright_blue"
+      "key": "{#bright_black}╰─ {#blue}󰏖  Packages{#}"
     },
-    
     "break",
-
+    {
+      "type": "custom",
+      "format": "{#bright_cyan}╭─ 󱂬  SESSION{#}"
+    },
     {
       "type": "wm",
-      "key": "  󰨇 WM",
-      "keyColor": "bright_magenta"
+      "key": "{#bright_black}├─ {#cyan}󰨇  WM      {#}"
     },
     {
       "type": "display",
-      "key": "  󰍹 Display",
-      "keyColor": "bright_magenta"
+      "key": "{#bright_black}├─ {#cyan}󰍹  Display {#}",
+      "format": "{width} × {height}{?refresh-rate} @ {refresh-rate} Hz{?}{?type} · {type}{?}"
     },
     {
       "type": "shell",
-      "key": "  󰞷 Shell",
-      "keyColor": "bright_magenta"
+      "key": "{#bright_black}├─ {#cyan}󰞷  Shell   {#}"
     },
     {
       "type": "terminal",
-      "key": "  󰆍 Terminal",
-      "keyColor": "bright_magenta"
+      "key": "{#bright_black}├─ {#cyan}󰆍  Terminal{#}"
     },
     {
       "type": "terminalfont",
-      "key": "  󰛖 Font",
-      "keyColor": "bright_magenta"
+      "key": "{#bright_black}├─ {#cyan}󰛖  Font    {#}"
     },
-
+    {
+      "type": "localip",
+      "key": "{#bright_black}╰─ {#cyan}󰩟  Local IP{#}",
+      "compact": true
+    },
     "break",
-
+    {
+      "type": "custom",
+      "format": "{#bright_magenta}╭─ 󰍛  HARDWARE{#}"
+    },
     {
       "type": "cpu",
-      "key": "  󰻠 CPU",
-      "keyColor": "bright_green"
+      "key": "{#bright_black}├─ {#magenta}󰻠  CPU     {#}",
+      "format": "{name}{?freq-max} @ {freq-max}{?}"
     },
     {
       "type": "gpu",
-      "key": "  󰢮 GPU",
-      "keyColor": "bright_green"
+      "key": "{#bright_black}├─ {#magenta}󰢮  GPU     {#}",
+      "format": "{name}"
     },
     {
       "type": "memory",
-      "key": "  󰍛 Memory",
-      "keyColor": "bright_green"
+      "key": "{#bright_black}├─ {#magenta}󰍛  Memory  {#}",
+      "format": "{percentage-bar}  {used} / {total} {#bright_black}({percentage}){#}"
     },
     {
       "type": "disk",
-      "key": "  󰋊 Disk",
-      "keyColor": "bright_green",
-      "folders": "/"
+      "key": "{#bright_black}├─ {#magenta}󰋊  Disk (/){#}",
+      "folders": "/",
+      "format": "{size-percentage-bar}  {size-used} / {size-total} {#bright_black}({size-percentage}){#}"
     },
     {
       "type": "battery",
-      "key": "  󰁹 Battery",
-      "keyColor": "bright_green"
+      "key": "{#bright_black}╰─ {#magenta}󰁹  Battery {#}",
+      "format": "{capacity-bar}  {capacity}{?status} · {status}{?}"
     },
-
     "break",
     {
-      "type": "localip",
-      "key": "  󰩟 Local IP",
-      "keyColor": "bright_cyan"
+      "type": "colors",
+      "symbol": "circle",
+      "paddingLeft": 3
     }
   ]
 }
