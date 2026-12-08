@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""Waybar power menu: power off, reboot, lock, or turn off monitors."""
+"""Waybar power menu: power off, reboot, log out, lock, or turn off monitors."""
 import fcntl
 import os
 import re
@@ -12,6 +12,7 @@ LOCK_CONFIG = CONFIG.parent / "hypr/hyprlock.conf"
 ACTIONS = [
     ("关机", ["systemctl", "poweroff"]),
     ("重启", ["systemctl", "reboot"]),
+    ("注销", ["niri", "msg", "action", "quit", "--skip-confirmation"]),
     ("锁屏", ["hyprlock", "--config", str(LOCK_CONFIG)]),
     ("熄屏", ["niri", "msg", "action", "power-off-monitors"]),
 ]
@@ -19,7 +20,7 @@ BACKLIGHT = Path("/sys/class/backlight")
 DRM = Path("/sys/class/drm")
 
 
-def menu(labels, prompt, height=340):
+def menu(labels, prompt, height=400):
     result = subprocess.run([
         "wofi", "--show", "dmenu", "--prompt", prompt,
         "--style", str(CONFIG / "css/power.css"),
@@ -86,7 +87,7 @@ def main():
     if selected is None:
         return
     name, command = ACTIONS[selected]
-    if name in ("关机", "重启"):
+    if name in ("关机", "重启", "注销"):
         # Cancel is the default; only an explicit confirmation executes it.
         if menu(["取消", f"确认{name}"], f"确认{name}？", height=230) != 1:
             return
