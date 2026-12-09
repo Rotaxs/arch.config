@@ -366,6 +366,12 @@ window-rule {
     default-column-width { proportion 0.3; }
 }
 
+// WPS 字体下拉框
+window-rule {
+    match app-id="^wps$" title="^wps$"
+    open-floating true
+}
+
 // Example: block out two password managers from screen capture.
 // (This example rule is commented out with a "/-" in front.)
 /-window-rule {
