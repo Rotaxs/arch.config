@@ -651,10 +651,12 @@ binds {
     // Mod+Space       { switch-layout "next"; }
     // Mod+Shift+Space { switch-layout "prev"; }
 
-    Mod+Shift+S { spawn "sh" "-c" "grim -g \"$(slurp)\" - | wl-copy && wl-paste > ~/Pictures/Screenshots/Screenshot_$(date +'%Y%m%m_%H%M%S').png"; }
-    Print { spawn "sh" "-c" "grim -g \"$(slurp)\" - | swappy -f -"; } 
-    Ctrl+Print { screenshot-screen; }
-    Mod+Shift+Ctrl+S { screenshot-window; }
+    // Mod+Shift+S { spawn "sh" "-c" "grim -g \"$(slurp)\" - | wl-copy && wl-paste > ~/Pictures/Screenshots/Screenshot_$(date +'%Y%m%m_%H%M%S').png"; }
+    // Print { spawn "sh" "-c" "grim -g \"$(slurp)\" - | swappy -f -"; } 
+    // Ctrl+Print { screenshot-screen; }
+    // Mod+Shift+Ctrl+S { screenshot-window; }
+    Mod+Shift+S { spawn "babry"; }
+    Mod+Shift+X { spawn "babry" "--pin-clipboard"; }
 
     // Applications such as remote-desktop clients and software KVM switches may
     // request that niri stops processing the keyboard shortcuts defined here
