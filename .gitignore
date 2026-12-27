@@ -1,5 +1,7 @@
 # Fcitx5 的旧数据目录、输入历史与键盘布局缓存
 /home/.config/fcitx5/rime/
+/home/.config/fcitx5/themes/
+/home/.config/fcitx/dbus/
 **/fcitx5/conf/cached_layouts
 **/fcitx5/pinyin/user.*
 
