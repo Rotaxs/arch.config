@@ -23,7 +23,7 @@ DRM = Path("/sys/class/drm")
 def menu(labels, prompt, height=400):
     result = subprocess.run([
         "wofi", "--show", "dmenu", "--prompt", prompt,
-        "--style", str(CONFIG / "css/power.css"),
+        "--style", str(CONFIG / "css/menu.css"),
         "--width", "420", "--height", str(height), "--columns", "1",
         "--cache-file", "/dev/null", "--no-custom-entry",
         "--define", "allow_images=false", "--define", "allow_markup=false",

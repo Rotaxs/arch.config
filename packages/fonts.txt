@@ -1,0 +1,10 @@
+fontconfig
+noto-fonts
+noto-fonts-cjk
+noto-fonts-emoji
+ttf-firacode-nerd
+ttf-jetbrains-mono-nerd
+ttf-nerd-fonts-symbols-mono
+archlinuxcn/ttf-lxgw-wenkai
+archlinuxcn/ttf-maplemono
+terminus-font

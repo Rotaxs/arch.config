@@ -1,206 +1,109 @@
 # arch.config
 
-## 软件一览
+用同一个仓库维护 RedmiBook 和通用 Arch Linux 桌面。主环境是 Ly、Niri、Waybar、Wofi、WezTerm、Fish、Bennu、Babry、Hyprlock 和 Fcitx5 雾凇拼音。
 
-- 窗口管理器: [niri](https://github.com/niri-wm/niri)
-- 终端: [alacritty](https://github.com/alacritty/alacritty), [foot](https://codeberg.org/dnkl/foot)
-- 应用启动器: [fuzzel](https://codeberg.org/dnkl/fuzzel)
-- shell: [zsh](https://www.zsh.org/), [ohmyzsh](https://github.com/ohmyzsh/ohmyzsh)
-- 文件编辑器: [neovim](https://github.com/neovim/neovim), [vscode](https://code.visualstudio.com/)
-- 文件管理器: [yazi](https://github.com/sxyazi/yazi), [nautilus](https://github.com/GNOME/nautilus)
-- 资源监视器: [btop](https://github.com/aristocratos/btop)
-- 壁纸: [awww](https://codeberg.org/LGFae/awww), [mpvpaper](https://github.com/GhostNaN/mpvpaper)
-- 浏览器: [Zen Browser](https://zen-browser.app/)
-- 图片查看器: [imv](https://github.com/exec64/imv)
-- 视频播放器: [mpv](https://mpv.io/)
-- Markdown: [glow](https://github.com/charmbracelet/glow), [obsidian](https://obsidian.md/)
+## 在现有电脑上同步配置
 
-## 基本软件安装
-
-### 网络管理
-
-这里使用 `networkmanager`（显然这个必须在 live 环境内装好）
+在仓库根目录用普通用户执行。先看计划，再应用，最后检查。
 
 ```bash
-pacstrap -K /mnt networkmanager
+./install.sh --config-only --dry-run
+./install.sh --config-only
+./install.sh --config-only --check
 ```
 
-### 电源管理
+这条路径只部署桌面和 Neovim 的用户文件，不安装包、不启用系统服务、不自动写入桌面会话偏好。第一次切换到这套主题时，在 Niri 终端运行 `bash scripts/session.sh` 可同步 GTK 偏好、Bennu 默认文件管理器并重新部署 Rime。之后重新打开应用，必要时重新登录。
+
+旧仓库若已跟踪 Fish 通用变量，在仓库根目录执行一次 `bash scripts/cleanup-index.sh`。它只将 `fish_variables` 的取消跟踪放入暂存区，保留原文件，不提交。新装机器跳过这一步。
+
+## 重装后恢复
+
+### 安装准备
+
+先完成 Arch 基础系统安装，确保有网络、可用的普通用户和 sudo。分区、文件系统、引导、内核和固件由基础系统负责。安装器不操作磁盘、EFI、GRUB、Windows 分区或 Btrfs 子卷。
 
 ```bash
-sudo pacman -S tlp swayidle swaylock-effects upower
-paru -S wlogout
-
-sudo systemctl enable --now tlp.service
+sudo pacman -Syu --needed git python
+mkdir -p ~/codes
+git clone --depth=1 https://github.com/Rotaxs/arch.config.git ~/codes/arch-config
+cd ~/codes/arch-config
+./install.sh
 ```
 
-- `tlp`: 电源调优，负责 CPU 调频、磁盘/USB 节能、电池充放电阈值管理等
-- `swayidle`: 空闲时间监听，监听鼠标/键盘输入，超时自动触发熄屏
-- `swaylock`: 提供 Wayland 下的图形锁屏界面
-- `upower`: 状态查询接口
-- `wlogout`: 提供登出菜单
+要求 Python 3.11 及以上版本。交互菜单回车选择默认桌面，也可按编号选装。保留克隆目录，用户配置会链接到这里。若仓库需要身份验证，请使用已有 Git 凭据或 SSH 地址。
 
-### 音频管理
+### 按用途安装
+
+下面每一行都是独立用法。建议先运行对应的 `--dry-run`。
 
 ```bash
-sudo pacman -S alsa-utils sof-firmware pipewire pipewire-alsa pipewire-pulse pipewire-jack wireplumber wiremix
+# 桌面安装预览
+./install.sh --desktop --setup-repos --dry-run
 
-systemctl --user enable --now pipewire pipewire-pulse wireplumber
+# 恢复日常桌面和 Ly 配色
+./install.sh --desktop --setup-repos --ly-theme
+
+# 桌面、C++、嵌入式、办公
+./install.sh --modules desktop,development,embedded,office --setup-repos
+
+# 已装好桌面，单独补充虚拟化和打印
+./install.sh --modules virtualization,printing
+
+# 全部 13 个模块，包含 Steam、AI 和办公套件
+./install.sh --full --setup-repos --ly-theme
 ```
 
-- `alsa-utils`: 提供驱动工具与排查命令
-- `sof-firmware`: 加载声卡
-- `pipewire` + `wireplumber`: 声音引擎与设备自动路由，分别提供 CLI 工具 `pactl` 和 `wpctl`
-- `pipewire-alsa`, `pipewire-pulse`, `pipewire-jack`: 保证应用能够发声
-- `wiremix`: TUI 音频管理工具
+- `--setup-repos` 允许按需备份并追加缺少的源。雾凇、霞鹜文楷等来自 [archlinuxcn](https://www.archlinuxcn.org/archlinux-cn-repo-and-mirror/)，Steam 使用 multilib。仅缺少密钥环时单独安装。不会关闭签名检查。交互安装会询问，指定模块而未授权时会提示缺少的源。
+- 软件包按软件源分组，用 `sudo pacman -Syu --needed` 安装缺项。已有 paru 或 yay 时直接用它处理 AUR，缺少时从 archlinuxcn 安装 paru。AUR 以普通用户构建，保留审阅和确认提示。Oh My Fish 及主题从 GitHub 获取。
+- `--no-services` 跳过系统服务。默认启用选中模块的服务，留到下次开机启动。已有其他登录管理器时安装器会停止，避免抢占登录界面。[Ly](https://github.com/fairyglade/ly#systemd) 使用 tty2，若该终端显式启用了 getty，会一并取消其自启。保留 tty1。
+- `--ly-theme` 仅合并 Ly 的背景、前景、边框和错误提示颜色，备份原配置。默认保留系统配色。
+- `--dry-run` 只预览。用相同参数换成 `--check` 可检查缺项，已就绪返回 0，有差异或出错返回非零。配置文件检查覆盖链接、主题和 Niri 语法，不替代图形会话实测。
 
-### 蓝牙管理
+安装完重启，在 Ly 选择 **Niri**。首次正常安装桌面后，下次登录自动运行一次桌面偏好同步。WezTerm 默认启动 Fish，其他终端的登录 Shell 保持不变。Rime 保留原方案选择，新机器可按 F4 选择雾凇。
+
+## 模块清单
+
+| 参数 | 主要内容 | 启用的系统服务 |
+| --- | --- | --- |
+| `base` | 网络、Git、Python、基础命令和压缩工具 | NetworkManager |
+| `desktop` | Niri、Waybar、Wofi、Ly、Mako、Hyprlock、Bennu、Babry、PipeWire、蓝牙 | bluetooth、ly@tty2 |
+| `terminal` | WezTerm、Fish、Oh My Fish、Fastfetch、btop、Vim、Yazi | — |
+| `fonts` | JetBrainsMono Nerd Font、Noto CJK、霞鹜文楷、图标字体 | — |
+| `ime` | Fcitx5、Rime、朙月、雾凇及补丁 | 由桌面 XDG 自启动 |
+| `development` | GCC、Clang、GDB、CMake、GLFW、Neovim、VS Code、JDK | — |
+| `embedded` | ARM GCC、GDB、Newlib、OpenOCD | — |
+| `office` | Chrome、Zen、WPS 中文版、QQ、微信、腾讯会议、LaTeX | — |
+| `multimedia` | MPV、OBS、scrcpy 等 | — |
+| `virtualization` | QEMU、KVM、libvirt、virt-manager | libvirtd |
+| `printing` | CUPS、HPLIP | cups.service、cups.path |
+| `ai` | llama.cpp、Vulkan 后端、模型下载工具 | — |
+| `gaming` | Steam | — |
+
+选 `desktop` 自动包含 `base`、`terminal`、`fonts`、`ime`。单选 `ime` 或 `terminal` 会带上字体。其他模块可独立选择。完整安装范围由上述清单决定，额外装过的软件见[取舍记录](docs/packages.md)。
+
+## 换设备与修改桌面
+
+- 默认根据 DMI 型号识别 REDMI Book Pro 16 2025，其他设备使用 `generic`。可以指定 `--host redmibook16` 或 `--host generic`。未识别的显卡驱动需按实际硬件准备。
+- [hosts](hosts/) 内按设备管理屏幕、Waybar 布局和显卡包。RedmiBook 内屏为 2560×1600、120 Hz、1.5 倍缩放。外屏在左侧，双屏时外屏显示完整状态栏。单独使用外屏时回退到通用栏。
+- [Niri 主配置](home/.config/niri/config.kdl) 分别引入输入、显示器、布局、颜色、启动项、窗口规则和[快捷键](home/.config/niri/binds.kdl)。按 Super+Shift+/ 查看快捷键。Super+T 打开终端，Super+E 打开 Bennu，Super+Space 启动应用，Super+Alt+W 选择壁纸。
+- 壁纸放在 `~/Pictures/Wallpapers/`。Wofi 同时读取旧的 `~/Pictures/Wallpaper/`，不移动个人图片和视频。
+- 颜色改 [colors.toml](themes/colors.toml)，字体、GTK、图标和光标改 [fonts.toml](themes/fonts.toml)。模板在 [themes/templates](themes/templates/)，生成后的配置随仓库保存。修改对应模板，避免直接编辑会被重新生成的文件。
 
 ```bash
-sudo pacman -S bluez bluez-utils bluetui
-
-sudo systemctl enable --now bluetooth
+python3 scripts/theme.py
+python3 scripts/theme.py --check
+./install.sh --config-only
 ```
 
-- `bluez`: 提供蓝牙功能的底层服务
-- `bluez-utils`: 基于 `bluez` 的工具集，提供 CLI 工具 `bluetoothctl`
-- `bluetui`: TUI 蓝牙管理工具
+主题覆盖 Niri、Waybar、Wofi、Mako、Hyprlock、WezTerm、GTK、Qt6ct、Fontconfig、Fcitx5 和可选的 Ly。修改 GTK 偏好后可重跑会话脚本，Ly 需再选 `--ly-theme`。Qt6ct 按当前用户目录生成绝对路径。Fcitx5 的候选框使用 Aozu，已有 Catppuccin 资源保留作备选。
 
-### 屏幕亮度管理
+## 备份与验证
+
+安装器按 [links.toml](packages/links.toml) 逐个部署文件，保留未管理的文件和已正确指向本仓库的链接。冲突文件和旧链接先备份至 `~/.local/state/arch-config/<本次运行>/backup/`，同目录的 `install.log` 记录操作。失败时查看终端提示，处理问题后重跑同一命令。
+
+详细恢复步骤、旧版迁移和隐私边界见[维护说明](docs/maintenance.md)。离线回归测试使用临时 HOME，不会安装系统包。
 
 ```bash
-sudo pacman -S brightnessctl
+python3 -B tests/test_install.py -v
+niri validate -c home/.config/niri/config.kdl
 ```
-
-`brightnessctl`: 提供调节屏幕亮度的 CLI 工具
-
-### 通知管理
-
-```bash
-sudo pacman -S libnotify mako
-```
-
-- `libnotify`: 提供 CLI 工具 `notify-send` 负责发送通知
-- `mako`: Wayland 环境下的通知程序
-
-### 权限认证代理
-
-```bash
-sudo pacman -S polkit-gnome
-```
-
-当普通用户需要管理员权限操作时，负责在屏幕上弹出密码输入框进行身份校验
-
-### 桌面门户后端
-
-```bash
-sudo pacman -S xdg-desktop-portal-gnome xdg-desktop-portal-gtk
-```
-
-`xdg-desktop-portal` 提供应用调用原生桌面资源的接口，而 `xdg-desktop-portal-gnome/gtk` 是具体的图形后端实现
-
-### 快照
-
-```bash
-sudo pacman -S timeshift grub-btrfs inotify-tools
-
-sudo systemctl enable --now grub-btrfsd.service
-```
-
-- `timeshift`: 快照创建与管理工具
-- `grub-btrfs`: 使 Grub 引导界面能够显示快照
-- `inotify-tool`: 为 `grub-btrfs` 提供监听能力，只要有快照产生，就刷新 Grub 菜单
-
-### 字体
-
-```bash
-sudo pacman -S noto-fonts-cjk noto-fonts-emoji ttf-firacode-nerd
-```
-
-- `noto-fonts-cjk`: 提供基本的中文字体和英文字体，如果有其他语言的需求可以装 `noto-fonts` 和 `noto-fonts-extra`
-- `ttf-firacode-nerd`: 提供 `nerd` 字体和 `mono` 字体，适合终端显示图标和日常写代码
-
-### 输入法
-
-```bash
-sudo pacman -S fcitx5-im fcitx5-chinese-addons fcitx5-rime
-```
-
-- `fcitx5-im`: 提供 Fcitx5 本体、配置工具和输入模块
-- `fcitx5-chinese-addons`: 提供中文输入法
-- `fcitx5-rime`: 使用朙月拼音，可追加[雾凇拼音](https://github.com/iDvel/rime-ice)
-
-在 Niri 桌面会话中，从仓库根目录运行以下命令。Fcitx5 由 XDG 自启动服务启动。
-
-```bash
-bash scripts/setup-fcitx5.sh
-```
-
-脚本会暂存输入法个人数据的取消跟踪和忽略规则，不会提交或推送。它从 archlinuxcn 安装雾凇全拼，将原配置备份到 `~/.local/state/fcitx5/`，仅逐个链接 `home/.local/share/fcitx5/rime/` 下的自定义补丁，然后请求 Rime 重新部署。保留当前方案，按原有的 `F4` 可选雾凇。
-
-个人词库和同步数据留在本机。不要把整个 Rime 数据目录链接到仓库。
-
-### 显卡驱动
-
-```bash
-sudo pacman -S mesa vulkan-intel intel-media-driver
-```
-
-- `mesa`: 提供 OpenGl 支持
-- `vulkan-intel`: Intel Arc 核显的 Vulkan 驱动
-- `intel-media-driver`: 提供 VA-API 的视频硬件解码支持
-
-### 剪切板和截屏
-
-```bash
-sudo pacman -S wl-clipboard cliphist fuzzel grim slurp swappy
-```
-
-- `wl-clipboard`: Wayland 下的底层剪切板工具，提供 `wl-copy` 和 `wl-paste` 工具
-- `cliphist`: 提供支持文本和图片的后台历史记录守护进程
-- `fuzzel`: 应用程序启动器，作为剪切板的前端显示部分
-- `grim`: Wayland 原生截图底层工具
-- `slurp`: 用于获取屏幕上指定区域
-- `swappy`: 图片标注工具
-
-
-然后需要在 `niri` 的配置文件中添加如下内容
-
-```kdl
-spawn-at-startup "wl-paste" "--watch" "cliphist" "store"    
-
-binds {
-    // 使用 fuzzel 查看并选择剪切板历史
-    Mod+Alt+V { spawn "sh" "-c" "cliphist list | fuzzel -d -p ' Clipboard: ' | cliphist decode | wl-copy"; }
-    // 区域截图：选区 -> 自动复制到剪贴板 -> 存入图片目录
-    Mod+Shift+S { spawn "sh" "-c" "grim -g \"$(slurp)\" - | wl-copy && wl-paste > ~/Pictures/Screenshots/Screenshot_$(date +'%Y%m%m_%H%M%S').png"; }
-    // 交互式标注截图：选区 -> 唤起 Swappy 标注 -> 自由保存/复制
-    Print { spawn "sh" "-c" "grim -g \"$(slurp)\" - | swappy -f -"; }
-}
-```
-
-### 登录管理器
-
-```bash
-sudo pacman -S greetd greetd-tuigreet
-
-sudo systemctl enable greetd
-```
-
-- `greetd`: 提供登录管理器的守护进程
-- `greetd-tuigreet`: 基于 `greetd` 的登录管理器前端
-
-## 字体和主题
-
-解决 Chrome 标签栏字体不是中文字体的问题
-
-```bash
-# 1. 设置颜色模式为暗色
-gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'
-gsettings set org.gnome.desktop.interface gtk-theme    'Adwaita'
-gsettings set org.gnome.desktop.interface icon-theme   'Adwaita'
-gsettings set org.gnome.desktop.interface cursor-theme 'Adwaita'
-# 2. 设置系统界面字体
-gsettings set org.gnome.desktop.interface font-name 'Noto Sans CJK SC 11'
-```
-

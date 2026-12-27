@@ -1,0 +1,14 @@
+{
+    "network": {
+        "format-wifi": "<span color='{{accent}}'>{icon}</span> {signalStrength}%",
+        "format-ethernet": "<span color='{{accent}}'>󰈀</span>",
+        "format-disconnected": "<span color='{{danger}}'>󰤮</span>",
+        "tooltip-format": "{ifname}",
+        "tooltip-format-wifi": "{essid}  {ipaddr}\n\nUp: {bandwidthUpBytes}\tDown: {bandwidthDownBytes}",
+        "tooltip-format-ethernet": "{ifname} ",
+        "tooltip-format-disconnected": "Disconnected",
+        "format-icons": [ "󰤯", "󰤟", "󰤢", "󰤥", "󰤨" ],
+        "on-click": "bash ~/.config/waybar/scripts/wifi.sh",
+        "on-click-right": "python3 \"$HOME/.config/wofi/scripts/wifi.py\""
+    }
+}

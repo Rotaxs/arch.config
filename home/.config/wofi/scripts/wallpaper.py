@@ -12,7 +12,9 @@ import gi
 gi.require_version("GdkPixbuf", "2.0")
 from gi.repository import GdkPixbuf, GLib
 
-ROOT = Path.home() / "Pictures/Wallpaper"
+ROOT = Path.home() / "Pictures/Wallpapers"
+# 旧目录中的个人壁纸也可继续使用，不移动或覆盖。
+ROOTS = (ROOT, Path.home() / "Pictures/Wallpaper")
 CONFIG = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "wofi"
 CACHE = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "wofi/wallpaper"
 RUNTIME = Path(os.environ.get("XDG_RUNTIME_DIR", "/tmp")) / f"wofi-wallpaper-{os.getuid()}"
@@ -135,7 +137,7 @@ def apply_wallpaper(path, category):
 
 
 def main():
-    if not ROOT.is_dir():
+    if not any(root.is_dir() for root in ROOTS):
         notify(f"壁纸目录不存在：{ROOT}")
         return
     category = menu(list(TYPES), "壁纸类型")
@@ -146,7 +148,7 @@ def main():
         return
     CACHE.mkdir(parents=True, exist_ok=True)
     RUNTIME.mkdir(mode=0o700, parents=True, exist_ok=True)
-    paths = sorted((p for p in ROOT.rglob("*")
+    paths = sorted((p for root in ROOTS for p in root.rglob("*")
                     if p.is_file() and p.suffix.lower() in TYPES[category]),
                    key=lambda p: str(p).casefold())
     if not paths:

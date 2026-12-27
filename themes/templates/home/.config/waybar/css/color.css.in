@@ -1,0 +1,12 @@
+@define-color base {{base}};
+@define-color surface0 {{base}};
+@define-color surface1 {{surface}};
+@define-color surface2 {{selection}};
+@define-color border {{border}};
+@define-color muted {{muted}};
+@define-color text {{text}};
+@define-color bright {{bright}};
+@define-color danger {{danger}};
+@define-color accent {{accent}};
+
+* { font-family: "{{mono}}", "{{icons}}", "{{ui}}"; }

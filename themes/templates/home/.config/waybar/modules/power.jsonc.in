@@ -1,0 +1,7 @@
+{
+    "custom/power": {
+        "format": "<span color='{{danger}}'>⏻</span>",
+        "tooltip": false,
+        "on-click": "python3 \"$HOME/.config/wofi/scripts/power.py\""
+    }
+}

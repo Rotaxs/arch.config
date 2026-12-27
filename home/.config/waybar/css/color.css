@@ -8,3 +8,5 @@
 @define-color bright #fafafa;
 @define-color danger #d18b8b;
 @define-color accent #b2cbe0;
+
+* { font-family: "JetBrainsMono Nerd Font", "Symbols Nerd Font Mono", "Noto Sans CJK SC"; }

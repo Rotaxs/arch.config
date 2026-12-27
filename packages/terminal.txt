@@ -1,0 +1,8 @@
+wezterm
+fish
+eza
+fastfetch
+btop
+glow
+vim
+yazi

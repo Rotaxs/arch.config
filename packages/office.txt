@@ -1,0 +1,15 @@
+aur/google-chrome
+aur/linuxqq
+aur/wechat
+aur/wemeet-bin
+aur/wps-office-cn
+aur/wps-office-mui-zh-cn
+pandoc-cli
+otf-latin-modern
+texlive-fontsrecommended
+texlive-langchinese
+texlive-latexextra
+texlive-latexrecommended
+texlive-xetex
+archlinuxcn/zen-browser
+archlinuxcn/clash-verge-rev

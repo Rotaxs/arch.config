@@ -1,0 +1,7 @@
+mono = "JetBrainsMono Nerd Font"
+icons = "Symbols Nerd Font Mono"
+ui = "Noto Sans CJK SC"
+chinese = "LXGW WenKai"
+gtk = "Adwaita"
+icon_theme = "Adwaita"
+cursor = "Adwaita"

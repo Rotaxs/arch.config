@@ -1,0 +1,8 @@
+fcitx5
+fcitx5-gtk
+fcitx5-qt
+fcitx5-configtool
+fcitx5-chinese-addons
+fcitx5-rime
+archlinuxcn/rime-ice-pinyin-git
+rime-luna-pinyin

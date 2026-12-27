@@ -1,0 +1,38 @@
+overview {
+  workspace-shadow {
+    on
+  }
+}
+blur {
+  passes 1
+  offset 3.0
+  noise 0.03
+  saturation 1.5
+}
+layout {
+    gaps 8
+    background-color "transparent"
+    center-focused-column "on-overflow"
+    preset-column-widths {
+        proportion 0.33333
+        proportion 0.5
+        proportion 0.66667
+    }
+    default-column-width { proportion 0.5; }
+    shadow {
+        softness 30
+        spread 5
+        offset x=0 y=5
+        color "#0007"
+    }
+    struts {
+    }
+}
+hotkey-overlay {
+    skip-at-startup
+}
+prefer-no-csd
+screenshot-path "~/Pictures/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png"
+animations {
+    slowdown 1.0
+}

@@ -1,0 +1,17 @@
+gcc
+gdb
+clang
+lldb
+cmake
+ninja
+glfw
+pkgconf
+ripgrep
+fd
+neovim
+rust-analyzer
+npm
+jdk17-openjdk
+jdk21-openjdk
+archlinuxcn/archlinux-java-run
+aur/visual-studio-code-bin

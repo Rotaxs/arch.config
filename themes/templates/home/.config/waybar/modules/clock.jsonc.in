@@ -1,0 +1,23 @@
+{
+    "clock": {
+        "format": "<span color='{{text}}'>󰥔</span> {:%Y-%m-%d %a %H:%M}",
+        "tooltip": true,
+        "tooltip-format": "<tt><small>{calendar}</small></tt>",
+        "calendar": {
+            "mode": "month",
+            "iso8601": true,
+            "on-scroll": 1,
+            "format": {
+                "months": "<span color='{{accent}}'><b>{}</b></span>",
+                "days": "<span color='{{text}}'>{}</span>",
+                "weekdays": "<span color='{{accent}}'><b>{}</b></span>",
+                "today": "<span color='{{accent}}'><b><u>{}</u></b></span>"
+            }
+        },
+        "actions": {
+            "on-click-right": "mode",
+            "on-scroll-up": "shift_up",
+            "on-scroll-down": "shift_down"
+        }
+    }
+}

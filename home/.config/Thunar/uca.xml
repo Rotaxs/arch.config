@@ -5,7 +5,7 @@
 	<name>Open Terminal Here</name>
 	<submenu></submenu>
 	<unique-id>1792201178978370-1</unique-id>
-	<command>exo-open --working-directory %f --launch TerminalEmulator</command>
+	<command>wezterm start --cwd %f</command>
 	<description>Example for a custom action</description>
 	<range></range>
 	<patterns>*</patterns>
@@ -17,7 +17,7 @@
 	<name>粘贴剪贴板图片</name>
 	<submenu></submenu>
 	<unique-id>1796356800000000-1</unique-id>
-	<command>/usr/bin/bash /home/aozu/.config/Thunar/paste-clipboard-image.sh %f</command>
+	<command>bash -c 'exec bash "$HOME/.config/Thunar/paste-clipboard-image.sh" "$1"' _ %f</command>
 	<description>将剪贴板中的图片保存到当前文件夹</description>
 	<range></range>
 	<patterns>*</patterns>

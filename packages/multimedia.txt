@@ -1,0 +1,5 @@
+mpv
+amberol
+obs-studio
+scrcpy
+archlinuxcn/splayer-next

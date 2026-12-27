@@ -1,0 +1,4 @@
+bg = 0x00{{base.hex}}
+fg = 0x00{{text.hex}}
+border_fg = 0x00{{accent.hex}}
+error_fg = 0x01{{danger.hex}}

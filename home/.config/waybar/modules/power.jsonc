@@ -1,6 +1,6 @@
 {
     "custom/power": {
-        "format": "<span color='#e2a0a0'>⏻</span>",
+        "format": "<span color='#d18b8b'>⏻</span>",
         "tooltip": false,
         "on-click": "python3 \"$HOME/.config/wofi/scripts/power.py\""
     }

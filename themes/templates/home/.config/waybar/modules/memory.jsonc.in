@@ -1,0 +1,7 @@
+{
+    "memory": {
+        "format": "<span color='{{text}}'></span> {used:0.1f}G",
+        "interval": 2,
+        "on-click-right": "wezterm -e btop"
+    }
+}

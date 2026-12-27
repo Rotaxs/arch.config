@@ -1,0 +1,86 @@
+local theme = {}
+theme.fonts = { "{{mono}}", "{{chinese}}", "{{icons}}" }
+theme.accent = "{{accent}}"
+
+theme.window_frame = {
+    inactive_titlebar_bg = "{{base}}",
+    active_titlebar_bg = "{{base}}",
+    inactive_titlebar_fg = "{{muted}}",
+    active_titlebar_fg = "#dedede",
+    inactive_titlebar_border_bottom = "#444444",
+    active_titlebar_border_bottom = "{{border}}",
+    button_fg = "{{muted}}",
+    button_bg = "{{base}}",
+    button_hover_fg = "#f2f2f2",
+    button_hover_bg = "{{selection}}",
+}
+
+theme.colors = {
+    foreground = "{{text}}",
+    background = "{{base}}",
+
+    cursor_bg = "#f2f2f2",
+    cursor_fg = "{{base}}",
+    cursor_border = "#f2f2f2",
+
+    selection_bg = "#d6d6d6",
+    selection_fg = "{{base}}",
+
+    split = "#444444",
+    visual_bell = "{{selection}}",
+    compose_cursor = "#d6d6d6",
+
+    tab_bar = {
+        background = "{{base}}",
+        active_tab = {
+            bg_color = "{{surface}}",
+            fg_color = "#f2f2f2",
+            intensity = "Bold",
+        },
+        inactive_tab = {
+            bg_color = "{{base}}",
+            fg_color = "{{muted}}",
+        },
+        inactive_tab_hover = {
+            bg_color = "{{selection}}",
+            fg_color = "#dedede",
+        },
+        new_tab = {
+            bg_color = "{{base}}",
+            fg_color = "{{muted}}",
+        },
+        new_tab_hover = {
+            bg_color = "{{selection}}",
+            fg_color = "#f2f2f2",
+        },
+    },
+
+    ansi = {
+        "{{selection}}",
+        "{{danger}}",
+        "#9ebaa5",
+        "#c2b486",
+        "#9bb7cf",
+        "#b59ab6",
+        "#91b8b6",
+        "#e6e6e6",
+    },
+
+    brights = {
+        "#666666",
+        "{{danger}}",
+        "{{success}}",
+        "{{warning}}",
+        "{{accent}}",
+        "{{purple}}",
+        "{{cyan}}",
+        "{{bright}}",
+    },
+
+    indexed = {
+        [16] = "#c89478",
+        [17] = "#d8b1b1",
+    },
+}
+
+return theme

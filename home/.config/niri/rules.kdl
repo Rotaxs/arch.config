@@ -1,0 +1,25 @@
+window-rule {
+    draw-border-with-background false
+    clip-to-geometry true
+    geometry-corner-radius 0
+    background-effect {
+        blur true
+        xray false
+    }
+}
+
+// 开启谷歌浏览器浏览视频画中画窗口为悬浮
+window-rule {
+    match app-id="" title="画中画"
+    open-floating true
+    open-focused false
+    default-floating-position x=20 y=20 relative-to="bottom-right"
+    default-window-height { proportion 0.3; }
+    default-column-width { proportion 0.3; }
+}
+
+// WPS 字体下拉框
+window-rule {
+    match app-id="^wps$" title="^wps$"
+    open-floating true
+}

@@ -1,0 +1,6 @@
+intel-media-driver
+vulkan-intel
+vpl-gpu-rt
+sof-firmware
+libva-utils
+vulkan-tools

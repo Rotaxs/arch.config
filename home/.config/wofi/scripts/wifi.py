@@ -50,7 +50,7 @@ def label(text):
 def menu(items, prompt, height=480):
     result = subprocess.run([
         "wofi", "--show", "dmenu", "--prompt", prompt,
-        "--style", str(CONFIG / "css/wifi.css"),
+        "--style", str(CONFIG / "css/menu.css"),
         "--width", "640", "--height", str(height), "--columns", "1",
         "--cache-file", "/dev/null", "--no-custom-entry",
         "--define", "allow_images=false", "--define", "allow_markup=false",
@@ -68,7 +68,7 @@ def menu(items, prompt, height=480):
 def password(ssid):
     result = subprocess.run([
         "wofi", "--show", "dmenu", "--prompt", f"密码：{label(ssid)}",
-        "--style", str(CONFIG / "css/wifi.css"),
+        "--style", str(CONFIG / "css/menu.css"),
         "--width", "640", "--height", "160", "--columns", "1",
         "--cache-file", "/dev/null", "--password", "*",
         "--define", "exec_search=true", "--define", "no_custom_entry=false",

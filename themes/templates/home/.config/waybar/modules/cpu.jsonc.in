@@ -1,0 +1,7 @@
+{
+    "cpu": {
+        "format": "<span color='{{text}}'></span> {usage}%",
+        "interval": 2,
+        "on-click-right": "wezterm -e btop"
+    }
+}

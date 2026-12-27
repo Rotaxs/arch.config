@@ -8,3 +8,29 @@
 # Rime 仅同步手写配置，排除用户词库、同步副本和部署产物
 /home/.local/share/fcitx5/rime/*
 !/home/.local/share/fcitx5/rime/*.custom.yaml
+
+# 由已链接的桌面程序自动写入，保留在本机
+/home/.config/fish/fish_variables
+/home/.config/fish/fish_history
+/home/.config/gtk-3.0/bookmarks
+/home/.config/gtk-4.0/bookmarks
+/home/.config/vim/.netrwhist
+/home/.config/vim/viminfo
+/home/.config/nvim/.netrwhist
+/home/.config/Thunar/volmanrc
+/home/.config/Thunar/uca.xml.*
+/home/.config/btop/btop.log*
+/home/.config/qt6ct/qt6ct.conf
+/home/.local/share/keyrings/
+/home/.local/state/
+/home/.ssh/
+/home/.gnupg/
+/home/.cache/
+*.swp
+*.swo
+*~
+__pycache__/
+*.py[cod]
+.env
+.env.*
+!.env.example

@@ -7,7 +7,7 @@ history=1
 actions=1
 
 # 字体与文本格式
-font=FiraCode Nerd Font Propo, LXGW WenKai 11
+font=Symbols Nerd Font Mono, LXGW WenKai, Noto Sans CJK SC 11
 text-alignment=left
 format=<b>%s</b>\n%b
 markup=1
@@ -20,7 +20,7 @@ width=400
 height=300
 
 background-color=#202020EE
-text-color=#E8E8E8FF
+text-color=#e8e8e8FF
 border-color=#505050FF
 border-size=1
 border-radius=8
@@ -35,7 +35,7 @@ max-icon-size=48
 icon-location=left
 icon-border-radius=6
 
-progress-color=over #A8A8A8FF
+progress-color=over #b2cbe0FF
 
 # 条件重写区块
 [urgency=low]
@@ -46,4 +46,4 @@ format=<b>󰍡 %s</b>\n%b
 
 [urgency=critical]
 format=<b>󰀪 %s</b>\n%b
-border-color=#D18B8BFF
+border-color=#d18b8bFF

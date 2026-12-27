@@ -4,11 +4,7 @@ config_dir="${XDG_CONFIG_HOME:-$HOME/.config}/waybar"
 start_script="$config_dir/scripts/start.sh"
 
 output_state() {
-    if niri msg --json outputs 2>/dev/null | grep -q '"HDMI-A-1"'; then
-        printf dual
-    else
-        printf single
-    fi
+    "$start_script" --profile
 }
 
 state=$(output_state)

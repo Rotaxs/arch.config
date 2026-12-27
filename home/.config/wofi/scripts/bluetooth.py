@@ -37,7 +37,7 @@ def label(text):
 def wofi_args(prompt, height):
     return [
         "wofi", "--show", "dmenu", "--prompt", prompt,
-        "--style", str(CONFIG / "css/bluetooth.css"),
+        "--style", str(CONFIG / "css/menu.css"),
         "--width", "640", "--height", str(height), "--columns", "1",
         "--cache-file", "/dev/null", "--define", "allow_images=false",
         "--define", "allow_markup=false", "--define", "line_wrap=word_char",

@@ -1,0 +1,14 @@
+layout {
+    focus-ring {
+        width 2
+        active-color "{{accent}}"
+        inactive-color "{{border}}"
+    }
+    border {
+        off
+        width 4
+        active-color "{{text}}"
+        inactive-color "{{border}}"
+        urgent-color "{{danger}}"
+    }
+}

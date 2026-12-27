@@ -6,8 +6,9 @@
 @define-color muted #a0a0a0;
 @define-color accent #b2cbe0;
 
+* { font-family: "LXGW WenKai Medium", "LXGW WenKai", "Noto Sans CJK SC", sans-serif; }
+
 * {
-    font-family: "LXGW WenKai Medium", "LXGW WenKai", "Noto Sans CJK SC", sans-serif;
     font-size: 18px;
     font-weight: 500;
 }

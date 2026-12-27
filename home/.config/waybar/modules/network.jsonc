@@ -2,7 +2,7 @@
     "network": {
         "format-wifi": "<span color='#b2cbe0'>{icon}</span> {signalStrength}%",
         "format-ethernet": "<span color='#b2cbe0'>󰈀</span>",
-        "format-disconnected": "<span color='#e2a0a0'>󰤮</span>",
+        "format-disconnected": "<span color='#d18b8b'>󰤮</span>",
         "tooltip-format": "{ifname}",
         "tooltip-format-wifi": "{essid}  {ipaddr}\n\nUp: {bandwidthUpBytes}\tDown: {bandwidthDownBytes}",
         "tooltip-format-ethernet": "{ifname} ",

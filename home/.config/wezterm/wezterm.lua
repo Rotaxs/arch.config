@@ -1,10 +1,11 @@
 local wezterm = require("wezterm")
 
 local config = wezterm.config_builder()
+local theme = dofile(wezterm.config_dir .. "/theme.lua")
 
 config.default_prog = { "/bin/fish" }
 
-config.font = wezterm.font_with_fallback({ "JetBrains Mono Nerd Font", "LXGW WenKai" })
+config.font = wezterm.font_with_fallback(theme.fonts)
 config.font_size = 12.0
 
 config.window_background_opacity = 0.9
@@ -25,86 +26,8 @@ config.tab_max_width = 40
 
 config.inactive_pane_hsb = { saturation = 0.5, brightness = 0.85 }
 
-config.window_frame = {
-    inactive_titlebar_bg = "#202020",
-    active_titlebar_bg = "#202020",
-    inactive_titlebar_fg = "#a0a0a0",
-    active_titlebar_fg = "#dedede",
-    inactive_titlebar_border_bottom = "#444444",
-    active_titlebar_border_bottom = "#505050",
-    button_fg = "#a0a0a0",
-    button_bg = "#202020",
-    button_hover_fg = "#f2f2f2",
-    button_hover_bg = "#363636",
-}
-
-config.colors = {
-    foreground = "#e8e8e8",
-    background = "#202020",
-
-    cursor_bg = "#f2f2f2",
-    cursor_fg = "#202020",
-    cursor_border = "#f2f2f2",
-
-    selection_bg = "#d6d6d6",
-    selection_fg = "#202020",
-
-    split = "#444444",
-    visual_bell = "#363636",
-    compose_cursor = "#d6d6d6",
-
-    tab_bar = {
-        background = "#202020",
-        active_tab = {
-            bg_color = "#2a2a2a",
-            fg_color = "#f2f2f2",
-            intensity = "Bold",
-        },
-        inactive_tab = {
-            bg_color = "#202020",
-            fg_color = "#a0a0a0",
-        },
-        inactive_tab_hover = {
-            bg_color = "#363636",
-            fg_color = "#dedede",
-        },
-        new_tab = {
-            bg_color = "#202020",
-            fg_color = "#a0a0a0",
-        },
-        new_tab_hover = {
-            bg_color = "#363636",
-            fg_color = "#f2f2f2",
-        },
-    },
-
-    ansi = {
-        "#363636",
-        "#d18b8b",
-        "#9ebaa5",
-        "#c2b486",
-        "#9bb7cf",
-        "#b59ab6",
-        "#91b8b6",
-        "#e6e6e6",
-    },
-
-    brights = {
-        "#666666",
-        "#e2a0a0",
-        "#b2cbb7",
-        "#d4c492",
-        "#b2cbe0",
-        "#c9aec9",
-        "#abd0ce",
-        "#fafafa",
-    },
-
-    indexed = {
-        [16] = "#c89478",
-        [17] = "#d8b1b1",
-    },
-}
+config.window_frame = theme.window_frame
+config.colors = theme.colors
 
 local function basename(path)
     if not path or path == "" then
@@ -136,7 +59,7 @@ wezterm.on("format-tab-title", function(tab, tabs, panes, config, hover, max_wid
 
     if tab.is_active then
         return {
-            { Foreground = { Color = "#a8bfd2" } },
+            { Foreground = { Color = theme.accent } },
             { Text = "▍" },
             { Foreground = { Color = "#f2f2f2" } },
             { Text = text },
@@ -144,7 +67,7 @@ wezterm.on("format-tab-title", function(tab, tabs, panes, config, hover, max_wid
     end
     if hover then
         return {
-            { Foreground = { Color = "#a8bfd2" } },
+            { Foreground = { Color = theme.accent } },
             { Text = "▍" },
             { Foreground = { Color = "#d6d6d6" } },
             { Text = text },

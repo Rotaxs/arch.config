@@ -1,0 +1,14 @@
+layout {
+    focus-ring {
+        width 2
+        active-color "#b2cbe0"
+        inactive-color "#505050"
+    }
+    border {
+        off
+        width 4
+        active-color "#e8e8e8"
+        inactive-color "#505050"
+        urgent-color "#d18b8b"
+    }
+}

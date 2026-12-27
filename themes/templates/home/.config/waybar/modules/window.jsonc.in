@@ -1,0 +1,9 @@
+{
+    "niri/window": {
+        "format": "<span color='{{text}}'>󰣆</span> {title}",
+        "max-length": 35,
+        "rewrite": {
+            "": "Desktop"
+        }
+    }
+}

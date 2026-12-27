@@ -1,0 +1,7 @@
+libvirt
+virt-manager
+virt-viewer
+qemu-desktop
+dnsmasq
+edk2-ovmf
+spice-gtk
