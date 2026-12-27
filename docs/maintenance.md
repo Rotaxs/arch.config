@@ -1,42 +1,41 @@
 # 维护与恢复
 
-## 配置归属
+## 软件和服务
 
-仓库通过软链接提供配置，改动可能直接影响正在使用的程序。提交前查看 `git status --short` 和 `git diff`。使用标准的 `~/.config`、`~/.local/share` 布局。安装器遇到非默认 XDG 配置目录、未知的父目录软链接或同名目录会停止，防止写错位置。
+日常装卸软件后，直接运行 `./install.sh --sync` 即可。想先看看差异可以用 `--diff`，想试一遍选择流程可以用 `--sync --dry-run`。
 
-- 老版本把 Niri、Fish 等整个目录链接到仓库。已经正确的链接会保留。旧版 Niri 目录链接在首次切换设备时会被备份并改为逐项链接，不改仓库默认设备。
-- 新装时只链接清单内的文件。个人词库、Rime 同步目录和构建产物、Fish 通用变量、GTK 书签和 Vim 浏览记录留在本机。Rime 仅部署 `*.custom.yaml`，不要链接整个数据目录。
-- 首次安装桌面会标记一次会话同步。Niri 启动后设置 GTK 偏好，将 Bennu 设为目录默认应用，并请求 Fcitx5 重新部署。成功后移除标记。日志位于 `~/.local/state/arch-config/session.log`，失败可登录后运行 `bash scripts/session.sh`。只刷新已安装的输入法可运行 `bash scripts/setup-fcitx5.sh --reload-only`。
-- 私钥、令牌、浏览器数据、输入法词库、私有代码、模型和虚拟机磁盘请单独备份。软件包清单和 Git 不包含这些数据。
+1. 输入要处理的包名或编号，多个用空格隔开。只选下次重装想加上或去掉的包。基础系统包、临时工具、没装的可选模块都可以跳过。
+2. 给每个新增包选模块或当前设备的清单。脚本按本地 pacman 数据库推断软件源，查不到时会询问是否来自 AUR，不确定就回车跳过。暂不支持的第三方源会跳过。
+3. 核对差异，输入 `y` 写入。直接回车不保存，输入 `q` 可取消整次同步。同步只修改选中的软件清单，不装卸软件，也不提交 Git。
 
-## 还原冲突文件
+### 手动维护清单
 
-每次有变更时生成独立目录，默认在 `~/.local/state/arch-config/`，也支持 XDG_STATE_HOME。查看该次 `install.log` 后，按原相对路径找回文件。备份中的软链接保留原始目标。相对链接在备份目录中看似失效，放回原位置后才能正确解析。
+- `packages/<模块>.txt` 每行一个包，首行可用 `# 中文名称` 设置菜单标题。默认写包名，可指定 `archlinuxcn/包名`、`multilib/包名` 或 `aur/包名`。
+- 新建一个 `.txt` 就能增加模块，菜单、`--list` 和 `--full` 自动识别。需要开机启用的系统服务写在同名 `.services` 中，每行一个单元。删除条目不会停用原有服务。
+- 例如要长期保留 tmux，在 `packages/terminal.txt` 加一行 `tmux`。已经装好就直接提交清单。还没装时可先运行 `./install.sh --modules terminal --dry-run`，核对整个模块的计划后去掉 `--dry-run`。
+- 安装器使用 pacman 补装仓库包，用普通用户运行 paru 或 yay 构建 AUR 包。可在[社区仓库说明](https://www.archlinuxcn.org/archlinux-cn-repo-and-mirror/)中核对软件源设置。安装中断后可重跑原命令。
 
-例如要恢复 Fish 旧配置，先关闭会自动改写该配置的程序，将下方的运行目录换成安装器打印的实际路径，在 Bash 中执行。
+## 配置和主题
 
-```bash
-run="$HOME/.local/state/arch-config/替换为运行目录"
-old="$run/backup/.config/fish/config.fish"
-dest="$HOME/.config/fish/config.fish"
-if [[ -L "$dest" && ( -f "$old" || -L "$old" ) ]]; then
-    mv -- "$dest" "$run/fish-link-before-restore" &&
-        cp -a -- "$old" "$dest"
-fi
-```
+使用默认的 `~/.config` 和 `~/.local/share` 布局。新装时按 [links.toml](../packages/links.toml) 逐文件链接，通配符匹配的文件都会参与部署。不要把私钥、令牌、个人词库、缓存或历史记录放入匹配范围。`.gitignore` 只影响 Git，不控制部署。
 
-Qt6ct 是合并后的普通文件，先单独保存现有文件，再复制备份。新建的链接没有前身，可用 `readlink` 核实目标后单独移除。若要恢复旧版 Niri 目录链接，先将现有目录完整移开，再还原 `backup/.config/niri`。不要对整个家目录递归覆盖。
+例如要纳入 `~/.config/tmux/tmux.conf`，先放到 `home/.config/tmux/tmux.conf`，在 `terminal` 数组里添加 `".config/tmux/tmux.conf",`，再运行 `./install.sh --config-only --modules terminal`。以后编辑已链接文件就可以了。若不再管理某项，移除匹配规则后检查旧链接，安装器不会主动清理它。
 
-软件源和 Ly 主题变更分别备份到同次运行的 `pacman.conf`、`ly-config.ini`。需要撤销时先比较系统当前版本，按需合并修改。恢复用户文件不会卸载软件或回退系统升级。会话偏好的原始值和已有的 mimeapps.list 存在 `session.*` 目录中，原始 GSettings 值可通过 `gsettings set org.gnome.desktop.interface 键名 原值` 还原。
+主题文件的编辑入口在 [themes/templates/](../themes/templates/)。运行 `python3 scripts/theme.py --check` 可以看到有差异的文件及源模板。**重新生成会替换输出文件**，先将手改内容保留到模板，再运行 `python3 scripts/theme.py`，将模板和生成结果一起提交。Qt6ct 的本机路径通过 `./install.sh --config-only` 合并。登录界面配色需在桌面安装时另选 `--ly-theme`。
 
-## Git 与仓库体积
+## 设备和首次登录
 
-对旧仓库运行 `bash scripts/cleanup-index.sh` 后，用 `git diff --cached --name-status` 检查暂存区。安装器从不修改 Git 索引。历史里有视频壁纸及旧 Rime 构建文件，浅克隆可减少新机器下载量。不要为清理体积直接删除 .git 中的对象、包或临时文件。历史重写和远端清理需单独安排。
+复制 [hosts/generic/](../hosts/generic/) 为新的设备目录，修改显示器、状态栏和驱动清单。可用 `--host 目录名` 手动选择。需要自动识别时，将 `cat /sys/class/dmi/id/product_name` 的输出写入该目录的 `product_name`，每行一个型号。未匹配时使用通用配置。设备专有的模块附加包放在同目录的 `<模块>.txt`。
 
-## 排查顺序
+- 使用 `niri validate -c ~/.config/niri/config.kdl` 检查最终配置，登录后用 `niri msg outputs` 核对接口。快捷键以 [binds.kdl](../home/.config/niri/binds.kdl) 为准。
+- 首次桌面安装的[会话脚本](../scripts/session.sh)会同步 GTK 偏好、目录默认应用和输入法。手动同步时在 Niri 终端执行 `bash scripts/session.sh`。仅刷新输入法时执行 `bash scripts/setup-fcitx5.sh --reload-only`。
 
-1. 运行 `./install.sh --config-only --check`，确认主题结果及链接。
-2. 用 `niri validate -c ~/.config/niri/config.kdl` 检查最终配置。登录后通过 `niri msg outputs` 查看接口，通过 `~/.config/waybar/scripts/start.sh --profile` 查看当前栏布局。
-3. 用 `systemctl --root=/ is-enabled ly@tty2.service NetworkManager.service bluetooth.service` 查看开机设置。若保留其他登录器，安装加 `--no-services`，并自行管理网络等服务。
-4. 用 `fc-match 'LXGW WenKai'`、`fc-match 'JetBrainsMono Nerd Font'` 检查字体。原来手动放入用户目录的字体可能优先于软件包版本。
-5. 需要检查软件时使用对应选择参数加 `--check`。安装中断后可原样重跑，已安装的包与正确的链接会被跳过。
+## 找回原文件
+
+每次有变更时，安装器打印本次运行目录。默认位于 `~/.local/state/arch-config/`，也支持 `XDG_STATE_HOME`。查看其中的 `install.log`，在 `backup/` 下按家目录的相对路径找回冲突文件。备份里的相对链接放回原位置后才能正确解析。
+
+1. 关闭会改写该文件的程序。用 `ls -l` 和 `readlink` 核实当前文件，把它移到安全位置，避免沿链接覆盖仓库。
+2. 用 `cp -a` 将备份复制回原位置。旧版 Niri 目录链接迁移时备份的是整个链接，先移开新目录再还原。对于没有前身的新链接，核实指向后只移除链接本身。
+3. 若改过软件源或登录配色，执行目录下还会有 `pacman.conf` 或 `ly-config.ini`。先比较差异，再按需合并。会话偏好的旧值位于 `session.*` 目录，首次同步日志为 `session.log`。
+
+恢复这些文件不会回退系统升级或卸载软件。个人数据须单独备份。维护安装逻辑后可运行 `python3 -B tests/test_install.py -v`，测试使用临时家目录。

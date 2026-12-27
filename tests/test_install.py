@@ -18,6 +18,84 @@ import install
 import theme
 
 
+class SyncTest(unittest.TestCase):
+    def setUp(self):
+        scratch = tempfile.TemporaryDirectory(prefix="arch-config sync ")
+        self.addCleanup(scratch.cleanup)
+        root = Path(scratch.name)
+        packages = root / "packages"
+        packages.mkdir()
+        host = root / "hosts/lab"
+        host.mkdir(parents=True)
+        for name in ("monitors.kdl", "waybar.jsonc", "packages.txt"):
+            (host / name).touch()
+        self.module = packages / "tools.txt"
+        self.local = host / "tools.txt"
+        self.original = b"# tools\r\nkeep # note\r\n\r\naur/old\r\noptional"
+        self.module.write_bytes(self.original)
+        self.local.write_text("# local\n")
+        self.commands = {
+            ("pacman", "-Qq"): "keep\ndep\neditor\nfont\ngame\nunknown\nvendor\n",
+            ("pacman", "-Qqe"): "editor\nfont\ngame\nunknown\nvendor\n",
+            ("pacman", "-Sl"): "extra editor 1\narchlinuxcn font 1\nmultilib game 1\nother vendor 1\n",
+        }
+        self.enterContext(patch.multiple(install, ROOT=root, PACKAGES=packages, HOSTS=root / "hosts"))
+        self.enterContext(patch.object(os, "geteuid", return_value=1000))
+        self.enterContext(patch.object(subprocess, "check_output",
+                                       side_effect=lambda cmd, text: self.commands[tuple(cmd)]))
+        self.enterContext(patch.object(subprocess, "run", side_effect=AssertionError("unexpected command")))
+
+    def sync(self, answers, *options):
+        with patch.object(sys, "argv", ["install.sh", "--sync", "--host", "lab", *options]), \
+                patch.object(sys, "stdin", io.StringIO(answers)), \
+                patch.object(sys, "stdout", io.StringIO()) as output:
+            self.assertEqual(install.main(), 0)
+            return output.getvalue()
+
+    def test_select_and_repeat(self):
+        out = self.sync("editor,1 font game unknown vendor old\ntools\n1\nhosts/lab/tools.txt\ny\ntools\ny\n")
+        self.assertIn("跳过 vendor", out)
+        self.assertNotIn("dep", out)
+        self.assertEqual(self.module.read_bytes(), b"# tools\r\nkeep # note\r\n\r\noptional\r\n"
+                         b"editor\r\narchlinuxcn/font\r\naur/unknown\r\n")
+        self.assertEqual(self.local.read_text(), "# local\nmultilib/game\n")
+        out = self.sync("\n")
+        for name in ("editor", "font", "game", "unknown", "old"):
+            self.assertNotIn(name, out)
+        self.assertIn("optional", out)
+
+    def test_preview_and_cancel(self):
+        out = self.sync("editor old\ntools\ny\n", "--dry-run")
+        self.assertIn("+editor", out)
+        self.assertIn("-aur/old", out)
+        for answers in ("\n", "old\n\n", "old\n", "old editor\nq\n", "unknown\n\ny\n"):
+            self.sync(answers)
+            self.assertEqual(self.module.read_bytes(), self.original)
+
+    def test_duplicate_name_requires_index(self):
+        self.local.write_text("old\n")
+        out = self.sync("old\n6\ny\n")
+        self.assertIn("请按编号重选", out)
+        self.assertNotIn("aur/old", self.module.read_text())
+        self.assertEqual(self.local.read_text(), "old\n")
+
+    def test_concurrent_edit_aborts_before_writing(self):
+        def answer(prompt):
+            if "确认写入" in prompt:
+                self.local.write_text("manual\n")
+                return "y"
+            return "old" if "包名" in prompt else ""
+
+        with patch("builtins.input", side_effect=answer), self.assertRaisesRegex(ValueError, "发生变化"):
+            self.sync("")
+        self.assertEqual(self.module.read_bytes(), self.original)
+        self.assertEqual(self.local.read_text(), "manual\n")
+
+    def test_no_differences(self):
+        self.commands = {("pacman", "-Qq"): "keep\nold\noptional\n", ("pacman", "-Qqe"): "old\n"}
+        self.assertIn("与本机一致", self.sync(""))
+
+
 class InstallTest(unittest.TestCase):
     def setUp(self):
         scratch = tempfile.TemporaryDirectory(prefix="arch-config test ")
@@ -100,6 +178,8 @@ class InstallTest(unittest.TestCase):
         self.assertTrue((self.conf / "wezterm/wezterm.lua").is_symlink())
         self.assertFalse((self.conf / "niri").exists())
         self.assertFalse((self.conf / "fcitx5").exists())
+        for func in (ROOT / "home/.config/fish/functions").glob("*.fish"):
+            self.assertEqual((self.conf / "fish/functions" / func.name).resolve(), func)
 
     @unittest.skipUnless(shutil.which("jq"), "需要 jq")
     def test_waybar(self):
@@ -119,21 +199,57 @@ class InstallTest(unittest.TestCase):
                                            env=dict(self.env, OUTPUTS=json.dumps(outputs)), text=True)
             self.assertEqual(Path(proc.strip()).resolve(), ROOT / "hosts" / result)
 
+    def test_dynamic_inventory(self):
+        # No edits to the installer or documentation when adding a module or host.
+        packages = self.home / "packages"
+        packages.mkdir()
+        (packages / "example.txt").write_text("# tools\nfoo\naur/bar-bin\n")
+        (packages / "example.services").write_text("example.service\n")
+        hosts = self.home / "hosts"
+        machine = hosts / "lab"
+        machine.mkdir(parents=True)
+        for file in ["monitors.kdl", "waybar.jsonc", "packages.txt"]:
+            (machine / file).touch()
+        (machine / "example.txt").write_text("archlinuxcn/baz\n")
+
+        def report(option):
+            with patch.object(sys, "argv", ["install.sh", option, "--host", "lab"]), \
+                    patch.object(sys, "stdout", io.StringIO()) as out:
+                self.assertEqual(install.main(), 0)
+                return out.getvalue()
+
+        with patch.object(install, "ROOT", self.home), patch.object(install, "PACKAGES", packages), \
+                patch.object(install, "HOSTS", hosts), patch.object(subprocess, "run") as run:
+            with patch.object(install, "query", side_effect=AssertionError("unexpected query")):
+                inventory = report("--list")
+                for item in ["tools", "example.txt", "example.service", "aur/bar-bin", "archlinuxcn/baz"]:
+                    self.assertIn(item, inventory)
+            with patch.object(install, "query", side_effect=[{"foo", "baz", "extra", "dep"}, {"extra"}]):
+                diff = report("--diff")
+                self.assertIn("packages/example.txt  aur/bar-bin", diff)
+                self.assertIn("extra", diff)
+                for item in ["foo", "baz", "dep"]:
+                    self.assertNotIn(item, diff)
+            with patch.object(sys, "argv", ["install.sh", "--full", "--host", "lab"]):
+                args = install.arguments()
+                self.assertEqual(install.read_manifest(args.modules, args.host),
+                                 (["foo", "aur/bar-bin", "archlinuxcn/baz"], ["example.service"]))
+            run.assert_not_called()
+            self.assertFalse(self.state.exists())
+
     def test_package_sources(self):
-        pkgs, services = install.read_manifest(install.MODULES, "redmibook16")
-        self.assertIn("ly@tty2.service", services)
-        self.assertNotIn("greetd.service", services)
+        pkgs = ["editor", "multilib/game", "archlinuxcn/font", "aur/tool-bin"]
         with patch.object(install, "query", side_effect=[set(), {"extra", "core"}]), \
                 patch.object(shutil, "which", return_value=None):
             missing, commands = install.package_plan(pkgs)
         self.assertEqual(missing, {"multilib", "archlinuxcn"})
         self.assertIn("archlinuxcn/archlinuxcn-keyring", commands[0])
         self.assertIn("archlinuxcn/paru", commands[1])
-        self.assertIn("neovim", commands[1])
-        self.assertIn("babry-bin", commands[2])
+        self.assertIn("editor", commands[1])
+        self.assertIn("tool-bin", commands[2])
         self.assertEqual(commands[2][0], "paru")
         self.assertNotIn("sudo", commands[2])
-        self.assertNotIn("ly", commands[2])
+        self.assertNotIn("editor", commands[2])
         with patch.object(install, "query", side_effect=[{p.split("/")[-1] for p in pkgs}, set()]):
             self.assertEqual(install.package_plan(pkgs), (set(), []))
 
@@ -181,6 +297,7 @@ class InstallTest(unittest.TestCase):
             return subprocess.CompletedProcess(command, 0)
 
         with patch.object(install, "HOME", self.home), patch.object(install, "STATE", self.state), \
+                patch.object(install, "read_manifest", return_value=(["example", "aur/tool-bin"], [])), \
                 patch.dict(os.environ, self.env | {"XDG_CONFIG_HOME": "", "XDG_DATA_HOME": ""}), \
                 patch.object(install, "query", side_effect=query), \
                 patch.object(install, "omf_plan", return_value=[]), \

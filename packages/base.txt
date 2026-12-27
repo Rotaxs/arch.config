@@ -1,3 +1,4 @@
+# 基础工具与网络
 base-devel
 git
 sudo
@@ -17,3 +18,9 @@ flatpak
 sshfs
 bluetui
 dmidecode
+gparted
+grub
+grub-btrfs
+archlinuxcn/paru
+archlinuxcn/paru-debug
+timeshift

@@ -1,3 +1,4 @@
+# 终端与命令行
 wezterm
 fish
 eza

@@ -51,9 +51,11 @@ def generate(check=False):
     diff = {p: text for p, text in render().items()
             if not p.is_file() or p.read_text() != text}
     for path, data in diff.items():
-        print("待生成" if check else "生成", path.relative_to(ROOT))
+        relative = path.relative_to(ROOT)
         if check:
+            print(f"主题差异 {relative} ← {TEMPLATES.relative_to(ROOT) / relative}.in")
             continue
+        print("生成", relative)
         path.parent.mkdir(parents=True, exist_ok=True)
         with tempfile.NamedTemporaryFile("w", dir=path.parent, delete=False) as f:
             f.write(data)

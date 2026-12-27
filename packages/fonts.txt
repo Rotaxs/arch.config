@@ -1,3 +1,4 @@
+# 字体
 fontconfig
 noto-fonts
 noto-fonts-cjk
@@ -7,4 +8,6 @@ ttf-jetbrains-mono-nerd
 ttf-nerd-fonts-symbols-mono
 archlinuxcn/ttf-lxgw-wenkai
 archlinuxcn/ttf-maplemono
+ttf-0xproto-nerd
+otf-cascadia-code
 terminus-font

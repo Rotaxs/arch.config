@@ -44,12 +44,15 @@ def qt_config(dest):
     return out.getvalue()
 
 
+def link_groups():
+    return tomllib.loads((ROOT / "packages/links.toml").read_text())
+
+
 def targets(modules, host):
     if "desktop" in modules:
         yield Path(".config/niri/host"), ROOT / "hosts" / host
         yield Path(".config/arch-config/session.sh"), ROOT / "scripts/session.sh"
-    groups = tomllib.loads((ROOT / "packages/links.toml").read_text())
-    for module, patterns in groups.items():
+    for module, patterns in link_groups().items():
         if module not in modules:
             continue
         for pattern in patterns:

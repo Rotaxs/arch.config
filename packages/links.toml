@@ -1,6 +1,6 @@
 # 路径相对于 home/。只管理列出的文件，不递归接管个人数据目录。
 terminal = [
-  ".config/fish/config.fish", ".config/fish/conf.d/omf.fish",
+  ".config/fish/config.fish", ".config/fish/conf.d/*.fish", ".config/fish/functions/*.fish",
   ".config/omf/bundle", ".config/omf/channel", ".config/omf/theme",
   ".config/wezterm/*.lua", ".config/fastfetch/config.jsonc", ".config/fastfetch/png/*.png",
   ".config/btop/btop.conf", ".config/glow/glow.yml", ".config/vim/vimrc",
@@ -11,9 +11,7 @@ development = [
   ".config/nvim/colors/*.lua", ".config/nvim/lua/*/*.lua",
 ]
 desktop = [
-  ".config/niri/input.kdl", ".config/niri/layout.kdl", ".config/niri/colors.kdl",
-  ".config/niri/startup.kdl", ".config/niri/rules.kdl", ".config/niri/binds.kdl",
-  ".config/niri/scripts/*.sh", ".config/niri/config.kdl",
+  ".config/niri/*.kdl", ".config/niri/scripts/*.sh",
   ".config/waybar/*.jsonc", ".config/waybar/modules/*.jsonc", ".config/waybar/scripts/*.sh",
   ".config/waybar/css/*.css", ".config/waybar/style.css",
   ".config/wofi/config", ".config/wofi/css/*.css", ".config/wofi/scripts/*.py",

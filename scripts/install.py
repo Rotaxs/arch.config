@@ -11,17 +11,12 @@ import sys
 import tempfile
 
 import deploy
+import package_sync
 from theme import ROOT, generate
 
-MODULES = {
-    "base": "基础工具与网络", "desktop": "Niri 桌面、Ly、音频与蓝牙",
-    "terminal": "WezTerm、Fish 与 Oh My Fish", "fonts": "字体", "ime": "Fcitx5 与雾凇拼音",
-    "development": "C++、Neovim 与 VS Code", "embedded": "ARM GCC 和 OpenOCD",
-    "office": "办公、浏览器、通讯与排版", "multimedia": "影音与录屏",
-    "virtualization": "QEMU 和 libvirt", "printing": "CUPS 和 HP 打印",
-    "ai": "本地模型与开发工具", "gaming": "Steam",
-}
-DESKTOP = {"base", "desktop", "terminal", "fonts", "ime"}
+PACKAGES = ROOT / "packages"
+HOSTS = ROOT / "hosts"
+DESKTOP = ("base", "desktop", "terminal", "fonts", "ime")
 OMF = {
     "": "oh-my-fish/oh-my-fish",
     "themes/default": "oh-my-fish/theme-default",
@@ -32,13 +27,49 @@ HOME = Path.home().resolve()
 STATE = Path(os.getenv("XDG_STATE_HOME") or HOME / ".local/state") / "arch-config"
 
 
+def module_titles():
+    # A package list is a module. Its optional first comment names it in the menu.
+    titles = {}
+    for path in sorted(PACKAGES.glob("*.txt")):
+        if not re.fullmatch(r"[a-zA-Z0-9][-a-zA-Z0-9_]*", path.stem):
+            raise ValueError(f"无效的模块文件名 {path.name}")
+        first = path.read_text().partition("\n")[0].strip()
+        title = first[1:].strip() if first.startswith("#") else ""
+        titles[path.stem] = title or path.stem
+    # 保持原来的默认桌面编号，其余模块按文件名排列。
+    return {name: titles[name] for name in DESKTOP if name in titles} | titles
+
+
+def hosts():
+    return sorted(p.name for p in HOSTS.iterdir() if p.is_dir() and not p.is_symlink()
+                  and (p / "monitors.kdl").is_file() and (p / "waybar.jsonc").is_file()
+                  and (p / "packages.txt").is_file())
+
+
+def detect_host(profiles):
+    try:
+        product = Path("/sys/class/dmi/id/product_name").read_text().strip()
+    except OSError:
+        product = ""
+    for name in profiles:
+        model = HOSTS / name / "product_name"
+        if product and model.is_file() and product in lines(model):
+            return name
+    return "generic"
+
+
 def arguments():
+    modules = module_titles()
+    profiles = hosts()
     p = argparse.ArgumentParser(prog="./install.sh", description="恢复已安装的 Arch Linux。默认交互选择模块。")
     group = p.add_mutually_exclusive_group()
-    group.add_argument("--desktop", action="store_true", help="日常桌面五件套")
-    group.add_argument("--full", action="store_true", help="全部模块（包括 Steam）")
-    group.add_argument("--modules", help="按逗号选择 " + ",".join(MODULES))
-    p.add_argument("--host", choices=["auto", "generic", "redmibook16"], default="auto")
+    group.add_argument("--list", action="store_true", help="查看所选设备的模块、软件与服务清单")
+    group.add_argument("--diff", action="store_true", help="比较完整清单和本机已安装的软件，只读")
+    group.add_argument("--sync", action="store_true", help="交互选择本机软件差异，确认后只更新清单")
+    group.add_argument("--desktop", action="store_true", help="安装默认桌面及依赖")
+    group.add_argument("--full", action="store_true", help="安装所有模块")
+    group.add_argument("--modules", help="按逗号选择 " + ", ".join(modules))
+    p.add_argument("--host", choices=["auto", *profiles], default="auto")
     p.add_argument("--config-only", action="store_true", help="只部署用户文件，不联网、不提权")
     p.add_argument("--no-services", action="store_true", help="不启用系统服务")
     p.add_argument("--setup-repos", action="store_true", help="备份后按需追加 archlinuxcn 或 multilib，安装所需密钥环")
@@ -49,50 +80,51 @@ def arguments():
     args = p.parse_args()
     if args.setup_repos and args.config_only:
         p.error("--config-only 不修改软件源")
-    args.interactive = not (args.desktop or args.full or args.modules is not None
-                            or args.check or args.dry_run or args.config_only)
     if args.host == "auto":
-        product = Path("/sys/class/dmi/id/product_name")
-        try:
-            model = product.read_text().strip()
-        except OSError:
-            model = ""
-        args.host = "redmibook16" if model == "REDMI Book Pro 16 2025" else "generic"
+        args.host = detect_host(profiles)
+    if args.list or args.diff or args.sync:
+        if args.config_only or args.ly_theme or args.no_services or args.setup_repos or args.check:
+            p.error("--list、--diff 和 --sync 不能同时指定安装或检查选项")
+        args.titles = modules
+        return args
+    args.interactive = False
     if args.full:
-        chosen = set(MODULES)
+        chosen = set(modules)
     elif args.modules is not None:
         chosen = {name.strip() for name in args.modules.split(",")}
-        if not chosen <= MODULES.keys():
-            p.error("未知或空模块 " + ", ".join(chosen - MODULES.keys()))
+        if not chosen <= modules.keys():
+            p.error("未知或空模块 " + ", ".join(chosen - modules.keys()))
     elif args.desktop or args.check or args.dry_run or args.config_only:
-        chosen = DESKTOP.copy()
-        if args.config_only and not args.desktop:
-            chosen.add("development")
+        chosen = set(deploy.link_groups()) if args.config_only and not args.desktop else set(DESKTOP)
     else:
+        args.interactive = True
         if not sys.stdin.isatty():
             p.error("非交互安装请指定 --desktop、--modules 或 --full")
-        print(f"设备 {args.host}，默认选择 1–5，选 desktop 时自动包含其依赖。")
-        for index, (name, title) in enumerate(MODULES.items(), 1):
-            print(f"{index:2}  {name:<15} {title}")
+        print(f"设备 {args.host}，* 表示默认桌面包含的模块")
+        for index, (name, title) in enumerate(modules.items(), 1):
+            mark = "*" if name in DESKTOP else " "
+            print(f"{index:2} {mark} {name:<15} {title}")
         raw = input("输入编号，以空格分隔。回车使用默认，all 全选，q 退出 > ").strip()
         if raw == "q":
             raise SystemExit(0)
         if raw == "all":
-            chosen = set(MODULES)
+            chosen = set(modules)
         elif not raw:
-            chosen = DESKTOP.copy()
+            chosen = set(DESKTOP)
         else:
             ids = raw.replace(",", " ").split()
-            if not ids or not all(i.isdecimal() and 1 <= int(i) <= len(MODULES) for i in ids):
+            if not ids or not all(i.isdecimal() and 1 <= int(i) <= len(modules) for i in ids):
                 p.error("模块编号无效")
-            chosen = {list(MODULES)[int(i)-1] for i in ids}
+            chosen = {list(modules)[int(i)-1] for i in ids}
     if "desktop" in chosen:
         chosen.update(DESKTOP)
     if chosen & {"terminal", "ime"}:
         chosen.add("fonts")
     if args.ly_theme and (args.config_only or "desktop" not in chosen):
         p.error("--ly-theme 仅适用于包含桌面的软件安装")
-    args.modules = [name for name in MODULES if name in chosen]
+    if chosen - modules.keys():
+        p.error("没有相应的软件清单 " + ", ".join(sorted(chosen - modules.keys())))
+    args.modules = [name for name in modules if name in chosen]
     return args
 
 
@@ -101,22 +133,71 @@ def lines(path):
             if (value := row.partition("#")[0].strip())]
 
 
-def read_manifest(modules, host):
-    pkgs, services = [], []
+def manifests(modules, host):
+    """Use identical source files for install, inventory and package comparisons."""
+    paths = [PACKAGES / f"{name}.txt" for name in modules]
+    profile = HOSTS / host
+    if {"desktop", "gaming", "ai"}.intersection(modules):
+        paths.append(profile / "packages.txt")
     for name in modules:
-        pkgs += lines(ROOT / "packages" / f"{name}.txt")
-        units = ROOT / "packages" / f"{name}.services"
-        if units.exists():
-            services += lines(units)
-    if "desktop" in modules or "gaming" in modules or "ai" in modules:
-        pkgs += lines(ROOT / "hosts" / host / "packages.txt")
-    games = ROOT / "hosts" / host / "gaming.txt"
-    if "gaming" in modules and games.is_file():
-        pkgs += lines(games)
-    for item in pkgs + services:
-        if not re.fullmatch(r"(?:(?:archlinuxcn|multilib|aur)/)?[A-Za-z0-9][a-zA-Z0-9@+.\-_]*", item):
-            raise ValueError(f"清单条目无效 {item}")
-    return list(dict.fromkeys(pkgs)), services
+        extra = profile / f"{name}.txt"
+        if name != "packages" and extra.is_file():
+            paths.append(extra)
+    for path in paths:
+        packages = lines(path)
+        units = path.with_suffix(".services")
+        services = lines(units) if units.is_file() else []
+        for item in packages + services:
+            if not re.fullmatch(r"(?:(?:archlinuxcn|multilib|aur)/)?[A-Za-z0-9][a-zA-Z0-9@+.\-_]*", item):
+                raise ValueError(f"清单条目无效 {path.name} {item}")
+        yield path.relative_to(ROOT), packages, services
+
+
+def read_manifest(modules, host):
+    packages, services = [], []
+    for _, names, units in manifests(modules, host):
+        packages.extend(names)
+        services.extend(units)
+    return list(dict.fromkeys(packages)), list(dict.fromkeys(services))
+
+
+def show_inventory(args):
+    print(f"当前设备 {args.host}，可选设备 {', '.join(hosts())}")
+    entries = list(manifests(args.titles, args.host))
+    if args.list:
+        print("* 表示默认桌面包含的模块")
+        for path, packages, services in entries:
+            title = args.titles[path.stem] if path.parts[0] == "packages" else "设备附加包"
+            mark = "*" if path.stem in DESKTOP else " "
+            print(f"\n{mark} {path}  {title} · {len(packages)} 个包")
+            if packages:
+                print("  " + " ".join(packages))
+            if services:
+                print(f"  {path.with_suffix('.services')}  {' '.join(services)}")
+        return
+
+    # Compare against all installed packages, but show only explicitly installed extras.
+    installed = query("pacman", "-Qq")
+    explicit = query("pacman", "-Qqe")
+    managed = {pkg.split("/")[-1] for _, packages, _ in entries for pkg in packages}
+    extra = sorted(explicit - managed)
+    missing = [(path, pkg) for path, packages, _ in entries for pkg in packages
+               if pkg.split("/")[-1] not in installed]
+    if args.sync:
+        if not args.dry_run and os.geteuid() == 0:
+            raise ValueError("请以普通用户同步清单")
+        package_sync.run(ROOT, args.titles, entries, extra, missing, args.dry_run)
+        return
+
+    print("清单中有、本机未安装（含可选模块）")
+    for path, _, _ in entries:
+        names = [pkg for source, pkg in missing if path == source]
+        if names:
+            print(f"  {path}  {' '.join(names)}")
+    if not missing:
+        print("  无")
+    print("本机显式安装、清单未收录（含基础系统和临时工具，按需保留）")
+    print("  " + (" ".join(extra) or "无"))
 
 
 def query(*command):
@@ -226,13 +307,16 @@ def ly_plan():
 
 def check_config():
     if not generate(check=True):
-        raise ValueError("主题输出不同步，请检查改动后执行 python3 scripts/theme.py")
+        raise ValueError("主题有差异。请先把要保留的改动写入对应模板，再运行 python3 scripts/theme.py")
     if shutil.which("niri"):
         subprocess.run(["niri", "validate", "-c", str(ROOT / "home/.config/niri/config.kdl")], check=True)
 
 
 def main():
     args = arguments()
+    if args.list or args.diff or args.sync:
+        show_inventory(args)
+        return 0
     preview = args.check or args.dry_run
     if not preview and os.geteuid() == 0:
         raise ValueError("请以目标普通用户运行，系统操作会单独调用 sudo")
