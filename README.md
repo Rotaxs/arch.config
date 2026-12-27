@@ -126,9 +126,19 @@ sudo pacman -S noto-fonts-cjk noto-fonts-emoji ttf-firacode-nerd
 sudo pacman -S fcitx5-im fcitx5-chinese-addons fcitx5-rime
 ```
 
-- `fcitx5-im`: 提供 fctix5 本体，配置工具和输入法
+- `fcitx5-im`: 提供 Fcitx5 本体、配置工具和输入模块
 - `fcitx5-chinese-addons`: 提供中文输入法
-- `fcitx5-rime`: 更好用的输入法（配合 [rime-ice](https://github.com/iDvel/rime-ice)
+- `fcitx5-rime`: 使用朙月拼音，可追加[雾凇拼音](https://github.com/iDvel/rime-ice)
+
+在 Niri 桌面会话中，从仓库根目录运行以下命令。Fcitx5 由 XDG 自启动服务启动。
+
+```bash
+bash scripts/setup-fcitx5.sh
+```
+
+脚本会暂存输入法个人数据的取消跟踪和忽略规则，不会提交或推送。它从 archlinuxcn 安装雾凇全拼，将原配置备份到 `~/.local/state/fcitx5/`，仅逐个链接 `home/.local/share/fcitx5/rime/` 下的自定义补丁，然后请求 Rime 重新部署。保留当前方案，按原有的 `F4` 可选雾凇。
+
+个人词库和同步数据留在本机。不要把整个 Rime 数据目录链接到仓库。
 
 ### 显卡驱动
 

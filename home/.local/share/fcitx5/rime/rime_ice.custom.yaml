@@ -3,3 +3,11 @@ patch:
   'ascii_composer/switch_key':
     Shift_L: noop
     Shift_R: noop
+  "menu/page_size": 5
+  punctuator:
+    __include: luna_pinyin_simp.custom:/patch/punctuator
+
+# 仅追加方案，保留原来的方案顺序和当前选择。
+add_schema:
+  "schema_list/+":
+    - schema: rime_ice

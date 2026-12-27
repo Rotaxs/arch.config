@@ -1,0 +1,8 @@
+# Fcitx5 的旧数据目录、输入历史与键盘布局缓存
+/home/.config/fcitx5/rime/
+**/fcitx5/conf/cached_layouts
+**/fcitx5/pinyin/user.*
+
+# Rime 仅同步手写配置，排除用户词库、同步副本和部署产物
+/home/.local/share/fcitx5/rime/*
+!/home/.local/share/fcitx5/rime/*.custom.yaml

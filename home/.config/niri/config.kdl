@@ -299,7 +299,7 @@ layout {
 // See the binds section below for more spawn examples.
 
 spawn-sh-at-startup "~/.config/waybar/scripts/manager.sh"
-spawn-at-startup "fcitx5"
+// Fcitx5 由 niri-session 的 XDG 自启动服务启动。
 spawn-at-startup "/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1"
 spawn-at-startup "awww-daemon"
 spawn-at-startup "xwayland-satellite"
