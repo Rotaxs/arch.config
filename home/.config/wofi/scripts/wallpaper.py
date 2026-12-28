@@ -1,11 +1,13 @@
 #!/usr/bin/python3
-"""Two-stage wallpaper picker: category, then image-only thumbnails."""
+"""Pick a wallpaper or sync niri's blurred overview after login."""
 import hashlib
 import json
 import os
 import shutil
 import signal
 import subprocess
+import sys
+import time
 from pathlib import Path
 
 import gi
@@ -18,6 +20,9 @@ ROOTS = (ROOT, Path.home() / "Pictures/Wallpaper")
 CONFIG = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "wofi"
 CACHE = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "wofi/wallpaper"
 RUNTIME = Path(os.environ.get("XDG_RUNTIME_DIR", "/tmp")) / f"wofi-wallpaper-{os.getuid()}"
+OVERVIEW_FILTER = "scale=960:-2,gblur=sigma=20,eq=brightness=-0.10"
+VIDEO_THUMBNAIL = ("scale=220:140:force_original_aspect_ratio=decrease,"
+                   "pad=220:140:(ow-iw)/2:(oh-ih)/2:color=0x202020")
 TYPES = {
     "图片": {".jpg", ".jpeg", ".png", ".webp", ".bmp", ".tif", ".tiff", ".avif"},
     "动图": {".gif"},
@@ -54,24 +59,23 @@ def menu(entries, prompt, gallery=False):
     return selected if selected in entries else None
 
 
-def thumbnail(path, video=False):
+def cached_image(path, ffmpeg_filter=None):
     stat = path.stat()
+    variant = ffmpeg_filter or "v1"
     key = hashlib.sha256(
-        f"v1:{path}:{stat.st_mtime_ns}:{stat.st_size}".encode()
+        f"{variant}:{path}:{stat.st_mtime_ns}:{stat.st_size}".encode()
     ).hexdigest()
     target = CACHE / f"{key}.png"
     if target.exists():
         return target
     temporary = CACHE / f"{key}.{os.getpid()}.tmp.png"
     try:
-        if video:
+        if ffmpeg_filter:
             subprocess.run([
                 "ffmpeg", "-nostdin", "-loglevel", "error", "-y",
-                "-i", str(path), "-frames:v", "1",
-                "-vf", "scale=220:140:force_original_aspect_ratio=decrease,"
-                "pad=220:140:(ow-iw)/2:(oh-ih)/2:color=0x202020",
-                str(temporary),
-            ], check=True, timeout=30)
+                "-i", str(path), "-map", "0:v:0", "-frames:v", "1",
+                "-vf", ffmpeg_filter, "-update", "1", str(temporary),
+            ], check=True, timeout=30, stderr=subprocess.PIPE, text=True)
         else:
             image = GdkPixbuf.Pixbuf.new_from_file_at_scale(str(path), 220, 140, True)
             canvas = GdkPixbuf.Pixbuf.new(GdkPixbuf.Colorspace.RGB, True, 8, 220, 140)
@@ -84,6 +88,54 @@ def thumbnail(path, video=False):
         return target
     finally:
         temporary.unlink(missing_ok=True)
+
+
+def wallpaper_outputs(namespace=None):
+    # niri 并行启动各进程。等待实例就绪，默认实例还要等纯色占位被壁纸替换。
+    command = ["awww", "query", "--json"]
+    if namespace:
+        command += ["-n", namespace]
+    daemon = None
+    deadline = time.monotonic() + 6
+    while True:
+        result = subprocess.run(command, capture_output=True, text=True, timeout=3)
+        if result.returncode == 0:
+            outputs = [o for group in json.loads(result.stdout).values() for o in group]
+            if outputs and (namespace or all("image" in o["displaying"] for o in outputs)):
+                return outputs
+        elif namespace and daemon is None:
+            daemon = subprocess.Popen(["awww-daemon", "-n", namespace], start_new_session=True,
+                                      stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                                      stderr=subprocess.DEVNULL)
+        if time.monotonic() >= deadline:
+            result.check_returncode()
+            return outputs
+        time.sleep(0.2)
+
+
+def sync_overview(path=None):
+    try:
+        # 选择器总是同时设置所有屏幕。登录时以默认实例实际恢复的内容为准。
+        if path is None:
+            images = {}
+            for output in wallpaper_outputs():
+                source = output["displaying"].get("image")
+                if source:
+                    images.setdefault(Path(source), []).append(output["name"])
+            if not images:
+                return
+        else:
+            images = {path: []}
+        CACHE.mkdir(parents=True, exist_ok=True)
+        wallpaper_outputs("overview")
+        for source, outputs in images.items():
+            blurred = cached_image(source, OVERVIEW_FILTER)
+            target = ["-o", ",".join(outputs)] if outputs else []
+            subprocess.run(["awww", "img", "-n", "overview", *target, "-t", "none", str(blurred)],
+                           check=True, capture_output=True, text=True, timeout=10)
+    except (OSError, ValueError, subprocess.SubprocessError) as error:
+        detail = getattr(error, "stderr", None) or str(error)
+        notify(f"概览背景同步失败：{detail[:300]}")
 
 
 def process_identity(pid):
@@ -134,9 +186,13 @@ def apply_wallpaper(path, category):
             "--transition-duration", "1",
         ], check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
         stop_video()
+    sync_overview(path)
 
 
 def main():
+    if sys.argv[1:] == ["--sync-overview"]:
+        sync_overview()
+        return
     if not any(root.is_dir() for root in ROOTS):
         notify(f"壁纸目录不存在：{ROOT}")
         return
@@ -156,10 +212,11 @@ def main():
         return
     choices = {}
     skipped = 0
+    preview_filter = VIDEO_THUMBNAIL if category == "视频" else None
     for path in paths:
         try:
             # Keep the full input as the action; never map by basename.
-            choices[f"img:{thumbnail(path, category == '视频')}"] = path
+            choices[f"img:{cached_image(path, preview_filter)}"] = path
         except (OSError, GLib.Error, subprocess.SubprocessError):
             skipped += 1
     if skipped:

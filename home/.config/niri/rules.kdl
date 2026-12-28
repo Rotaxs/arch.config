@@ -1,3 +1,9 @@
+// 仅将模糊壁纸放到概览底层，普通壁纸仍随工作区缩放。
+layer-rule {
+    match namespace="^awww-daemonoverview$"
+    place-within-backdrop true
+}
+
 window-rule {
     draw-border-with-background false
     clip-to-geometry true
