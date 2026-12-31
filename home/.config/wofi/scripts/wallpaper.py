@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""Pick a wallpaper or sync niri's blurred overview after login."""
+"""Pick a wallpaper or restore niri's desktop and blurred overview after login."""
 import hashlib
 import json
 import os
@@ -20,6 +20,7 @@ ROOTS = (ROOT, Path.home() / "Pictures/Wallpaper")
 CONFIG = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "wofi"
 LOCK_BACKGROUND = CONFIG.parent / "hypr/lock-background.png"
 CACHE = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "wofi/wallpaper"
+LAST_IMAGE = Path(os.environ.get("XDG_STATE_HOME", Path.home() / ".local/state")) / "wofi/wallpaper"
 RUNTIME = Path(os.environ.get("XDG_RUNTIME_DIR", "/tmp")) / f"wofi-wallpaper-{os.getuid()}"
 OVERVIEW_FILTER = "scale=960:-2,gblur=sigma=20,eq=brightness=-0.10"
 VIDEO_THUMBNAIL = ("scale=220:140:force_original_aspect_ratio=decrease,"
@@ -91,7 +92,7 @@ def cached_image(path, ffmpeg_filter=None):
         temporary.unlink(missing_ok=True)
 
 
-def wallpaper_outputs(namespace=None):
+def wallpaper_outputs(namespace=None, *, wait_for_image=False):
     # niri 并行启动各进程。等待实例就绪，默认实例还要等纯色占位被壁纸替换。
     command = ["awww", "query", "--json"]
     if namespace:
@@ -102,7 +103,7 @@ def wallpaper_outputs(namespace=None):
         result = subprocess.run(command, capture_output=True, text=True, timeout=3)
         if result.returncode == 0:
             outputs = [o for group in json.loads(result.stdout).values() for o in group]
-            if outputs and (namespace or all("image" in o["displaying"] for o in outputs)):
+            if outputs and (not wait_for_image or all("image" in o["displaying"] for o in outputs)):
                 return outputs
         elif namespace and daemon is None:
             daemon = subprocess.Popen(["awww-daemon", "-n", namespace], start_new_session=True,
@@ -110,6 +111,8 @@ def wallpaper_outputs(namespace=None):
                                       stderr=subprocess.DEVNULL)
         if time.monotonic() >= deadline:
             result.check_returncode()
+            if not outputs:
+                raise RuntimeError("awww 未检测到显示器")
             return outputs
         time.sleep(0.2)
 
@@ -130,19 +133,46 @@ def sync_lock_background(blurred):
         notify(f"锁屏背景同步失败：{error}")
 
 
-def sync_overview(path=None):
+def remember_image(path):
     try:
-        # 选择器总是同时设置所有屏幕。登录时以默认实例实际恢复的内容为准。
-        if path is None:
-            images = {}
-            for output in wallpaper_outputs():
-                source = output["displaying"].get("image")
-                if source:
-                    images.setdefault(Path(source), []).append(output["name"])
-            if not images:
-                return
+        LAST_IMAGE.parent.mkdir(parents=True, exist_ok=True)
+        temporary = LAST_IMAGE.with_name(f".wallpaper-{os.getpid()}")
+        try:
+            temporary.write_text(str(path))
+            temporary.replace(LAST_IMAGE)
+        finally:
+            temporary.unlink(missing_ok=True)
+    except OSError as error:
+        notify(f"无法保存壁纸选择：{error}")
+
+
+def restore_desktop():
+    saved = Path(LAST_IMAGE.read_text()) if LAST_IMAGE.is_file() else None
+    if saved and not saved.is_file():
+        saved = None
+    # 选择器对所有屏幕生效。没有有效选择时才沿用 awww 的分屏缓存。
+    outputs = wallpaper_outputs(wait_for_image=saved is None)
+    images = {}
+    missing = []
+    for output in outputs:
+        source = saved or Path(output["displaying"].get("image") or "")
+        if source.is_file():
+            images.setdefault(source, []).append(output["name"])
         else:
-            images = {path: []}
+            missing.append(output["name"])
+    if missing:
+        fallback = next(iter(images), ROOT / "images/wallpaper1.png")
+        images.setdefault(fallback, []).extend(missing)
+
+    # 即使查询返回了路径，也显式重绘一次，避免登录时只恢复了缓存记录。
+    for source, names in images.items():
+        subprocess.run(["awww", "img", "-o", ",".join(names), "-t", "none", str(source)],
+                       check=True, capture_output=True, text=True, timeout=15)
+    sync_overview(images)
+
+
+def sync_overview(images):
+    try:
         CACHE.mkdir(parents=True, exist_ok=True)
         # 多屏恢复不同壁纸时，锁屏统一使用内屏的背景。
         primary = next((p for p, names in images.items()
@@ -155,7 +185,7 @@ def sync_overview(path=None):
             target = ["-o", ",".join(outputs)] if outputs else []
             subprocess.run(["awww", "img", "-n", "overview", *target, "-t", "none", str(blurred)],
                            check=True, capture_output=True, text=True, timeout=10)
-    except (OSError, ValueError, subprocess.SubprocessError) as error:
+    except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
         detail = getattr(error, "stderr", None) or str(error)
         notify(f"概览背景同步失败：{detail[:300]}")
 
@@ -208,12 +238,13 @@ def apply_wallpaper(path, category):
             "--transition-duration", "1",
         ], check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
         stop_video()
-    sync_overview(path)
+        remember_image(path)
+    sync_overview({path: []})
 
 
 def main():
-    if sys.argv[1:] == ["--sync-overview"]:
-        sync_overview()
+    if sys.argv[1:] == ["--restore"]:
+        restore_desktop()
         return
     if not any(root.is_dir() for root in ROOTS):
         notify(f"壁纸目录不存在：{ROOT}")
@@ -254,6 +285,6 @@ def main():
 if __name__ == "__main__":
     try:
         main()
-    except (OSError, RuntimeError, subprocess.SubprocessError) as error:
+    except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
         detail = getattr(error, "stderr", None) or str(error)
         notify(f"壁纸切换失败：{detail[:300]}")
