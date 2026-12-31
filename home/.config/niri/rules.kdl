@@ -14,6 +14,20 @@ window-rule {
     }
 }
 
+// VS Code：窗口整体透明（包括文字），并模糊背后的内容。
+window-rule {
+    match app-id="^(com[.]microsoft[.]VSCode|code|Code)$"
+    match app-id="Chatgpt"
+    match app-id="QQ"
+    match app-id="wechat"
+    match app-id="antigravity-app"
+    match app-id="bennu"
+    opacity 0.9
+    background-effect {
+        blur true
+    }
+}
+
 // 开启谷歌浏览器浏览视频画中画窗口为悬浮
 window-rule {
     match app-id="" title="画中画"
