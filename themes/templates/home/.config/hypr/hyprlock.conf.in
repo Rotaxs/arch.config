@@ -1,4 +1,4 @@
-# Shared by the wofi power menu and niri's lock shortcut.
+# Shared by the Waybar power menu and niri's lock shortcut.
 $font = {{chinese}} Medium
 
 general {

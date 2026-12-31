@@ -1,27 +1,11 @@
 {
-    "group/brightness": {
-        "orientation": "horizontal",
-        "drawer": {
-            "transition-duration": 200,
-            "transition-left-to-right": true,
-            "click-to-reveal": true
-        },
-        "modules": [
-            "backlight",
-            "backlight/slider"
-        ]
-    },
     "backlight": {
         "format": "<span color='#d4c492'>{icon}</span> {percent}%",
         "format-icons": ["󰃞", "󰃟", "󰃠"],
         "on-scroll-up": "bash ~/.config/waybar/scripts/brightness.sh up",
         "on-scroll-down": "bash ~/.config/waybar/scripts/brightness.sh down",
         "min-brightness": 5,
-        "tooltip-format": "Brightness  {percent}%\n\nScroll Up   +1%\nScroll Down -1%"
-    },
-    "backlight/slider": {
-        "min": 1,
-        "max": 100,
-        "orientation": "horizontal"
+        "tooltip-format": "Brightness  {percent}%\n\nScroll Up   +1%\nScroll Down -1%",
+        "on-click": "python3 \"$HOME/.config/waybar/scripts/dropdown.py\" brightness"
     }
 }

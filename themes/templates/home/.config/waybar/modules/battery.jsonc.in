@@ -4,7 +4,7 @@
             "warning": 20,
             "critical": 10
         },
-        "interval": 60,
+        "interval": 10,
         "format": "<span color='{{warning}}'>{icon}</span> {capacity}%",
         "format-charging": "<span color='{{success}}'>{icon}</span> {capacity}%",
         "format-full": "<span color='{{success}}'>󰂅</span> {capacity}%",
@@ -20,6 +20,12 @@
             "on-discharging": "notify-send -u normal '电源状态' '已断开外接电源'",
             "on-charging": "notify-send -u normal '电源状态' '已连接外接电源'"
         },
-        "tooltip-format": "{timeTo}\n\nhealth: {health}"
+        "tooltip": true,
+        "format-time": "{H} 小时 {M} 分",
+        "tooltip-format": "电量  {capacity}% · {timeTo}\n电池健康度  {health}%",
+        "tooltip-format-charging": "充电中  {capacity}%\n预计充满  {time}\n充电功率  {power:.1f} W\n电池健康度  {health}%",
+        "tooltip-format-discharging": "使用电池  {capacity}%\n预计可用  {time}\n放电功率  {power:.1f} W\n电池健康度  {health}%",
+        "tooltip-format-full": "已充满  {capacity}%\n电池健康度  {health}%",
+        "tooltip-format-plugged": "已接通电源  {capacity}%\n电池健康度  {health}%"
     }
 }

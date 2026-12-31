@@ -8,7 +8,6 @@
         "tooltip-format-ethernet": "{ifname} ",
         "tooltip-format-disconnected": "Disconnected",
         "format-icons": [ "󰤯", "󰤟", "󰤢", "󰤥", "󰤨" ],
-        "on-click": "bash ~/.config/waybar/scripts/wifi.sh",
-        "on-click-right": "python3 \"$HOME/.config/wofi/scripts/wifi.py\""
+        "on-click": "python3 \"$HOME/.config/waybar/scripts/dropdown.py\" wifi"
     }
 }

@@ -2,8 +2,8 @@
     "group/control": {
         "orientation": "horizontal",
         "modules": [
-            "group/volume",
-            "group/brightness",
+            "pulseaudio",
+            "backlight",
             "battery",
             "network",
             "bluetooth",

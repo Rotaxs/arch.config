@@ -188,6 +188,10 @@ class InstallTest(unittest.TestCase):
         fake.chmod(0o755)
         self.env["PATH"] = str(self.home) + ":" + self.env["PATH"]
         self.run_config("--host", "redmibook16")
+        for path in ("scripts/wifi_popup.py", "scripts/wifi_nm.py", "scripts/wifi_profiles.py", "css/panel.css",
+                     "scripts/dropdown.py", "scripts/panel.py", "scripts/bluetooth_popup.py",
+                     "scripts/bluez.py", "scripts/controls.py", "scripts/power_popup.py"):
+            self.assertTrue((self.conf / "waybar" / path).is_symlink())
         for outputs, result in [
             ({"eDP-1": {"current_mode": 0}}, "redmibook16/waybar.jsonc"),
             ({"eDP-1": {"current_mode": 1}, "HDMI-A-1": {"current_mode": 0}},
@@ -322,7 +326,7 @@ class InstallTest(unittest.TestCase):
         colors.update({"accent": "#abcdef", "accent.hex": "abcdef"})
         with patch.object(theme, "settings", return_value=colors):
             outputs = theme.render()
-        for subpath in ["niri/colors.kdl", "wofi/css/menu.css", "waybar/css/color.css",
+        for subpath in ["niri/colors.kdl", "wofi/css/clipboard.css", "waybar/css/color.css",
                         "wezterm/theme.lua", "hypr/hyprlock.conf", "qt6ct/colors/aozu.conf"]:
             self.assertIn("abcdef", outputs[ROOT / "home/.config" / subpath])
         self.assertIn("abcdef", outputs[ROOT / "home/.local/share/fcitx5/themes/aozu/theme.conf"])
@@ -341,7 +345,7 @@ class InstallTest(unittest.TestCase):
             if shutil.which(interpreter):
                 for path in paths:
                     subprocess.run([interpreter, *args, path], check=True, env=self.env)
-        for path in cfg.glob("wofi/scripts/*.py"):
+        for path in cfg.glob("*/scripts/*.py"):
             compile(path.read_text(), str(path), "exec")
 
 

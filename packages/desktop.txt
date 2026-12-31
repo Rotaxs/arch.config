@@ -18,11 +18,14 @@ gsettings-desktop-schemas
 adwaita-icon-theme
 adwaita-cursors
 gtk3
+gtk-layer-shell
+libnm
 gtk4
 qt6ct
 pipewire
 pipewire-alsa
 pipewire-pulse
+libpulse
 pipewire-jack
 wireplumber
 alsa-utils
