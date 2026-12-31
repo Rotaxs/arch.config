@@ -6,7 +6,7 @@ import json
 import os
 import subprocess
 
-from panel import ERRORS, GLib, Gtk, Panel, button, clear, item
+from panel import ERRORS, GLib, Gtk, Panel, Pango, button, clear
 
 
 def command(*args):
@@ -167,11 +167,13 @@ def audio_devices(kind):
 
 class Audio(Controls):
     title = "声音"
+    expanded = None
 
     def read(self):
         return {kind: audio_devices(kind) for kind in ("sink", "source")}
 
     def render(self, data):
+        self.expanded = None
         for kind, (default, devices) in data.items():
             if kind == "source":
                 self.rows.add(Gtk.Separator())
@@ -185,16 +187,65 @@ class Audio(Controls):
                 text = "取消静音" if current["mute"] else "静音"
                 self.rows.add(button(text, lambda k=kind, d=default:
                                      self.reload("pactl", f"set-{k}-mute", d, "toggle"), "option"))
-            else:
-                self.rows.add(line(title, "请选择设备" if devices else "无可用设备"))
-            for device in devices:
-                name = device["name"]
-                active = name == default
-                option = item(device.get("description") or name, "默认设备" if active else "", icon, active)
-                option.set_tooltip_text(name)
-                option.connect("clicked", lambda _, k=kind, d=name:
-                               self.reload("pactl", f"set-default-{k}", d))
-                self.rows.add(option)
+            elif not devices:
+                self.rows.add(line(title, "无可用设备"))
+                continue
+            self.device_selector(kind, title, icon, current, devices)
+
+    def device_selector(self, kind, title, icon, current, devices):
+        def label(device):
+            name = device["name"]
+            text = device.get("description") or name
+            return Gtk.Label(label=text, xalign=0, hexpand=True, max_width_chars=26,
+                             ellipsize=Pango.EllipsizeMode.MIDDLE,
+                             tooltip_text=f"{text}\n{name}" if text != name else text)
+
+        row = Gtk.Box(spacing=8)
+        row.add(Gtk.Label(label=icon, name="signal"))
+        row.add(label(current) if current else Gtk.Label(label=f"选择{title}", xalign=0, hexpand=True))
+        choices = [device for device in devices if device is not current]
+        if not choices:
+            row.set_name("metric")
+            self.rows.add(row)
+            return
+
+        selector = Gtk.ToggleButton(name="option")
+        selector.add(row)
+        arrow = Gtk.Image.new_from_icon_name("pan-down-symbolic", Gtk.IconSize.BUTTON)
+        row.add(arrow)
+        self.rows.add(selector)
+
+        def select(_, name):
+            selector.set_active(False)
+            self.reload("pactl", f"set-default-{kind}", name)
+
+        menu = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, no_show_all=True)
+        self.rows.add(menu)
+        for device in choices:
+            option = Gtk.Button()
+            option.add(label(device))
+            option.connect("clicked", select, device["name"])
+            menu.add(option)
+            option.show_all()
+
+        def toggle(widget):
+            opened = widget.get_active()
+            if opened and self.expanded:
+                self.expanded.set_active(False)
+            self.expanded = widget if opened else None
+            arrow.set_from_icon_name("pan-up-symbolic" if opened else "pan-down-symbolic",
+                                     Gtk.IconSize.BUTTON)
+            if opened:
+                self.reveal_form(menu)
+            menu.set_visible(opened)
+
+        selector.connect("toggled", toggle)
+
+    def escape(self):
+        if self.expanded:
+            self.expanded.set_active(False)
+            return True
+        return False
 
 
 class Brightness(Controls):
