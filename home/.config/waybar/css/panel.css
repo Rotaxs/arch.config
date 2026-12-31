@@ -1,4 +1,5 @@
 @import "transparency.css";
+@import "appearance.css";
 
 window#panel-overlay {
     background: transparent;
@@ -9,7 +10,6 @@ window#panel-overlay {
     background: @panel_bg;
     color: @text;
     border: 1px solid @border;
-    border-radius: 14px;
     box-shadow: 0 3px 8px alpha(black, 0.24);
     padding: 10px;
     font-size: 14px;
@@ -81,7 +81,6 @@ window#panel-overlay {
 #control-panel button {
     background: transparent;
     border: none;
-    border-radius: 9px;
     padding: 8px 12px;
     color: @text;
     box-shadow: none;
@@ -107,7 +106,6 @@ window#panel-overlay {
 
 #login {
     background: @panel_item_bg;
-    border-radius: 9px;
     padding: 10px;
     color: @text;
     font-size: 13px;
@@ -118,7 +116,6 @@ window#panel-overlay {
     color: @text;
     caret-color: @accent;
     border: 1px solid @border;
-    border-radius: 7px;
     padding: 4px 9px;
     box-shadow: none;
 }
@@ -156,7 +153,6 @@ window#panel-overlay {
 #control-panel #metric {
     padding: 9px 12px;
     background: @panel_item_bg;
-    border-radius: 8px;
 }
 
 #control-panel #value {
@@ -204,7 +200,6 @@ window#panel-overlay {
     min-height: 64px;
     padding: 10px 4px;
     background: @panel_item_bg;
-    border-radius: 10px;
     font-size: 13px;
     transition: background-color 140ms ease;
 }

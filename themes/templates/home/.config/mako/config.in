@@ -25,7 +25,7 @@ background-color={{base}}F7
 text-color={{text}}FF
 border-color={{border}}FF
 border-size=1
-border-radius=0
+border-radius={{radius.notification}}
 
 # 保留应用图标，进度填充不遮挡文字
 icons=1

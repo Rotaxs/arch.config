@@ -1,0 +1,17 @@
+window#waybar > box,
+#hardware, #control, #workspaces, #window, #custom-notification, #tray, #clock,
+#hardware #cpu, #hardware #memory,
+#control #pulseaudio, #control #backlight, #control #battery,
+#control #network, #control #bluetooth, #control #custom-power,
+#workspaces button, #tray > widget > image, #tray menuitem,
+#control-panel button, #control-panel #metric, #login, #login entry {
+    border-radius: 6px;
+}
+
+#control-panel, #tray menu, tooltip > box {
+    border-radius: 8px;
+}
+
+#notification-card {
+    border-radius: 8px;
+}

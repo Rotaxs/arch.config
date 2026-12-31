@@ -25,7 +25,7 @@ background-color=#202020F7
 text-color=#e8e8e8FF
 border-color=#505050FF
 border-size=1
-border-radius=0
+border-radius=8
 
 # 保留应用图标，进度填充不遮挡文字
 icons=1

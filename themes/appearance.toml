@@ -1,0 +1,6 @@
+# 圆角半径，单位 px。修改后运行 python3 scripts/theme.py
+[radius]
+window = 6         # niri 窗口
+control = 6        # Waybar 模块、按钮、列表项和面板内的输入框
+panel = 8          # Waybar 弹层、Wofi 窗口、Hyprlock 输入框
+notification = 8   # Mako 弹窗和通知中心的消息卡片

@@ -26,6 +26,13 @@ def settings():
         if not isinstance(font, str) or not re.fullmatch(r"[\w .+-]+", font) or name in values:
             raise ValueError(f"字体或主题名称无效 {name}")
         values[name] = font
+    appearance = tomllib.loads((THEMES / "appearance.toml").read_text())
+    if not isinstance(appearance.get("radius"), dict):
+        raise ValueError("appearance.toml 需要 [radius] 表")
+    for name, radius in appearance["radius"].items():
+        if type(radius) is not int or radius < 0:
+            raise ValueError(f"radius.{name} 需要非负整数，单位为 px")
+        values[f"radius.{name}"] = str(radius)
     return values
 
 

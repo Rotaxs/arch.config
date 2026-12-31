@@ -9,7 +9,7 @@
 | 改已有配置 | 普通配置直接改 [home/](home/)，有[主题模板](themes/templates/)的改模板。已链接的普通配置无需重新部署。 |
 | 增删重装时需要的软件 | 装卸后运行 `./install.sh --sync`，只选想保留的变动。也可以直接编辑 [packages/](packages/) 下的清单。 |
 | 新增配置文件 | 按家目录的相对路径放入 `home/`。仅在 [links.toml](packages/links.toml) 中没有匹配规则时补一条。 |
-| 改配色、字体 | 编辑 [colors.toml](themes/colors.toml) 或 [fonts.toml](themes/fonts.toml)，运行 `python3 scripts/theme.py`。 |
+| 改配色、字体、圆角 | 编辑 [colors.toml](themes/colors.toml)、[fonts.toml](themes/fonts.toml) 或 [appearance.toml](themes/appearance.toml)，运行 `python3 scripts/theme.py`。 |
 | 改显示器布局 | 编辑 [hosts/](hosts/) 下对应设备的 `monitors.kdl` 和状态栏配置。 |
 
 **正常用 pacman 或 paru 装卸软件即可。** 清单决定下次要补装什么。删掉清单中的一行不会卸载本机软件，手动卸载后仍在清单里的包会在下次安装对应模块时补回。

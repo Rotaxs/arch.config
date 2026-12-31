@@ -5,11 +5,9 @@
 
 #entry {
     margin: 3px 4px;
-    border-radius: 10px;
 }
 
 #entry:selected {
-    border-radius: 10px;
     background-image: none;
 }
 

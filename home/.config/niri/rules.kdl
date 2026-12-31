@@ -7,7 +7,6 @@ layer-rule {
 window-rule {
     draw-border-with-background false
     clip-to-geometry true
-    geometry-corner-radius 6
     background-effect {
         blur true
         xray false

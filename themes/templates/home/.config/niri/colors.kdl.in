@@ -1,3 +1,7 @@
+window-rule {
+    geometry-corner-radius {{radius.window}}
+}
+
 layout {
     focus-ring {
         width 2

@@ -189,6 +189,7 @@ class InstallTest(unittest.TestCase):
         self.env["PATH"] = str(self.home) + ":" + self.env["PATH"]
         self.run_config("--host", "redmibook16")
         for path in ("scripts/wifi_popup.py", "scripts/wifi_nm.py", "scripts/wifi_profiles.py", "css/panel.css",
+                     "css/appearance.css",
                      "scripts/dropdown.py", "scripts/panel.py", "scripts/bluetooth_popup.py",
                      "scripts/bluez.py", "scripts/controls.py", "scripts/power_popup.py"):
             self.assertTrue((self.conf / "waybar" / path).is_symlink())
@@ -330,6 +331,22 @@ class InstallTest(unittest.TestCase):
                         "wezterm/theme.lua", "hypr/hyprlock.conf", "qt6ct/colors/aozu.conf"]:
             self.assertIn("abcdef", outputs[ROOT / "home/.config" / subpath])
         self.assertIn("abcdef", outputs[ROOT / "home/.local/share/fcitx5/themes/aozu/theme.conf"])
+
+    def test_theme_radii(self):
+        values = theme.settings()
+        values.update({"radius.window": "3", "radius.control": "5",
+                       "radius.panel": "11", "radius.notification": "2"})
+        with patch.object(theme, "settings", return_value=values):
+            outputs = theme.render()
+        cfg = ROOT / "home/.config"
+        self.assertIn("geometry-corner-radius 3", outputs[cfg / "niri/colors.kdl"])
+        self.assertIn("rounding = 11", outputs[cfg / "hypr/hyprlock.conf"])
+        self.assertIn("border-radius=2", outputs[cfg / "mako/config"])
+        for css in ("waybar/css/appearance.css", "wofi/css/style.css",
+                    "wofi/css/clipboard.css", "wofi/css/wallpaper.css"):
+            self.assertIn("border-radius: 5px", outputs[cfg / css])
+            self.assertIn("border-radius: 11px", outputs[cfg / css])
+        self.assertIn("border-radius: 2px", outputs[cfg / "waybar/css/appearance.css"])
 
     def test_config_syntax(self):
         cfg = ROOT / "home/.config"
