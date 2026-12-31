@@ -1,5 +1,7 @@
-"""Audio and backlight controls."""
+"""Calendar, audio and backlight controls."""
+from calendar import monthrange
 from concurrent.futures import ThreadPoolExecutor
+from datetime import date
 import json
 import os
 import subprocess
@@ -20,6 +22,69 @@ def line(name, text):
     box.add(Gtk.Label(label=name, xalign=0, hexpand=True))
     box.add(Gtk.Label(label=text, name="value"))
     return box
+
+
+class Calendar(Panel):
+    title = "日历"
+
+    def build(self):
+        self.panel.set_halign(Gtk.Align.CENTER)
+        self.panel.set_margin_end(0)
+        self.calendar = Gtk.Calendar(show_heading=False, show_week_numbers=False)
+        nav = Gtk.Box(name="calendar-nav", homogeneous=True, spacing=16)
+        self.year_label = self.selector(nav, "年", 12)
+        self.month_label = self.selector(nav, "月", 1)
+        self.panel.add(nav)
+        nav.show_all()
+        self.panel.add(self.calendar)
+        today = button("今天", self.go_today)
+        self.header.add(today)
+        today.show()
+        self.go_today()
+        self.calendar.connect("month-changed", self.update_month)
+        self.update_month(self.calendar)
+        self.calendar.show()
+        self.calendar.grab_focus()
+
+    def selector(self, nav, unit, step):
+        group = Gtk.Box(spacing=4)
+        nav.add(group)
+        label = Gtk.Label(hexpand=True)
+        group.add(self.arrow("go-previous-symbolic", "上一" + unit, -step))
+        group.add(label)
+        group.add(self.arrow("go-next-symbolic", "下一" + unit, step))
+        return label
+
+    def arrow(self, icon, description, delta):
+        image = Gtk.Image.new_from_icon_name(icon, Gtk.IconSize.BUTTON)
+        image.set_pixel_size(22)
+        arrow = Gtk.Button()
+        arrow.add(image)
+        arrow.get_accessible().set_name(description)
+        arrow.connect("clicked", lambda _: self.shift_month(delta))
+        return arrow
+
+    def shift_month(self, delta):
+        year, month, day = self.calendar.get_date()
+        year, month = divmod(year * 12 + month + delta, 12)
+        if 1 <= year <= 9999:
+            self.calendar.select_month(month, year)
+            self.calendar.select_day(min(day, monthrange(year, month + 1)[1]))
+
+    def update_month(self, calendar):
+        # GTK numbers months from zero. Marks persist when browsing months.
+        year, month, _ = calendar.get_date()
+        self.year_label.set_text(f"{year}年")
+        self.month_label.set_text(f"{month + 1}月")
+        today = date.today()
+        calendar.clear_marks()
+        if (year, month + 1) == (today.year, today.month):
+            calendar.mark_day(today.day)
+
+    def go_today(self):
+        today = date.today()
+        self.calendar.select_month(today.month - 1, today.year)
+        self.calendar.select_day(today.day)
 
 
 class Controls(Panel):

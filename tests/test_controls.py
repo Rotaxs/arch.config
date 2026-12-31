@@ -1,4 +1,5 @@
 """Exercise panel routing, device data and actions without changing host state."""
+from datetime import date
 import json
 from pathlib import Path
 from types import SimpleNamespace
@@ -31,10 +32,50 @@ class PanelTests(unittest.TestCase):
             configs.update(json.loads(path.read_text()))
         commands = [configs[key]["on-click"] for key in configs["group/control"]["modules"]
                     if key != "battery"]
+        commands.append(configs["clock"]["on-click"])
         self.assertEqual(set(commands), {f'python3 "$HOME/.config/waybar/scripts/dropdown.py" {kind}'
                                         for kind in dropdown.panels()})
         self.assertIn("set-mute", configs["pulseaudio"]["on-click-right"])
         self.assertIn("brightness.sh", configs["backlight"]["on-scroll-up"])
+
+    def test_clock_hover_and_calendar(self):
+        clock = json.loads((BAR / "modules/clock.jsonc").read_text())["clock"]
+        self.assertTrue(clock["tooltip"])
+        self.assertNotIn("{calendar}", clock["tooltip-format"])
+        self.assertTrue(clock["on-click"].endswith('dropdown.py" calendar'))
+        self.assertIs(dropdown.panels()["calendar"], controls.Calendar)
+        panel = controls.Calendar()
+        panel.calendar = calendar = Mock()
+        panel.year_label, panel.month_label = Mock(), Mock()
+        with patch.object(controls, "date") as dates:
+            dates.today.return_value = date(2028, 2, 29)
+            panel.go_today()
+            calendar.select_month.assert_called_once_with(1, 2028)
+            calendar.select_day.assert_called_once_with(29)
+            for year, month in [(2028, 1), (2028, 2), (2029, 1)]:
+                calendar.get_date.return_value = (year, month, 1)
+                panel.update_month(calendar)
+                panel.year_label.set_text.assert_called_with(f"{year}年")
+                panel.month_label.set_text.assert_called_with(f"{month + 1}月")
+            self.assertEqual(calendar.clear_marks.call_count, 3)
+            calendar.mark_day.assert_called_once_with(29)
+
+    def test_calendar_navigation(self):
+        panel = controls.Calendar()
+        panel.calendar = Mock()
+        for current, delta, target in [
+            ((2026, 11, 31), 1, (2027, 0, 31)),
+            ((2027, 0, 1), -1, (2026, 11, 1)),
+            ((2028, 0, 31), 1, (2028, 1, 29)),
+            ((2028, 1, 29), -12, (2027, 1, 28)),
+            ((2028, 1, 29), 12, (2029, 1, 28)),
+        ]:
+            with self.subTest(current=current, delta=delta):
+                panel.calendar.get_date.return_value = current
+                panel.shift_month(delta)
+                year, month, day = target
+                panel.calendar.select_month.assert_called_with(month, year)
+                panel.calendar.select_day.assert_called_with(day)
 
     def test_toggle_and_switch(self):
         class Example:

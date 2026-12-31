@@ -9,10 +9,10 @@ from gi.repository import Gio
 def panels():
     from wifi_popup import Popup
     from bluetooth_popup import Bluetooth
-    from controls import Audio, Brightness
+    from controls import Audio, Brightness, Calendar
     from power_popup import Power
     return {"wifi": Popup, "bluetooth": Bluetooth, "audio": Audio,
-            "brightness": Brightness, "power": Power}
+            "brightness": Brightness, "power": Power, "calendar": Calendar}
 
 
 def toggle(app, kind):

@@ -29,6 +29,50 @@ window#panel-overlay {
     color: @muted;
 }
 
+#control-panel calendar {
+    background: @base;
+    border: none;
+    color: @text;
+    padding: 4px;
+}
+
+#control-panel calendar.highlight {
+    background: @base;
+    color: @accent;
+}
+
+#control-panel calendar:indeterminate {
+    color: @muted;
+}
+
+#control-panel calendar:selected {
+    background: @accent;
+    color: @base;
+}
+
+#calendar-nav label {
+    font-size: 15px;
+    font-weight: bold;
+}
+
+#control-panel #calendar-nav button {
+    min-width: 40px;
+    min-height: 36px;
+    padding: 0;
+    background: @surface1;
+    color: @accent;
+}
+
+#control-panel #calendar-nav button:hover {
+    background: @surface2;
+    color: @bright;
+}
+
+#control-panel #calendar-nav button:active {
+    background: @accent;
+    color: @base;
+}
+
 #signal {
     font-size: 21px;
     color: @accent;
