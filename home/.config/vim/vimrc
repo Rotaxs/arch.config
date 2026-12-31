@@ -8,6 +8,7 @@ set history=1000        " 保存 1000 条历史命令
 set mouse=a             " 允许使用鼠标点击、滚动
 set clipboard+=unnamed  " 与系统剪贴板共享 (若 Vim 编译支持 clipboard)
 set backspace=2         " 让 Backspace 键能删除任意字符
+set cpoptions-=v        " 退格后立即清除屏幕上已删除的字符
 
 " 缩进与排版
 set autoindent          " 自动继承上一行的缩进方式
