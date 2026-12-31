@@ -39,6 +39,7 @@ class PanelTests(unittest.TestCase):
                     if key not in {"battery", "idle_inhibitor"}]
         commands.append(configs["clock"]["on-click"])
         commands.append(configs["custom/notification"]["on-click"])
+        commands.append(configs["custom/music"]["on-click"])
         self.assertEqual(set(commands), {f'python3 "$HOME/.config/waybar/scripts/dropdown.py" {kind}'
                                         for kind in dropdown.panels()})
         self.assertIn("set-mute", configs["pulseaudio"]["on-click-right"])

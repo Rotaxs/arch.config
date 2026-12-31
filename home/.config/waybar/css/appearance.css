@@ -1,6 +1,6 @@
 window#waybar > box,
 #hardware, #connectivity, #control, #session,
-#workspaces, #window, #custom-notification, #tray, #clock,
+#workspaces, #window, #custom-music, #custom-notification, #tray, #clock,
 #hardware #cpu, #hardware #memory,
 #connectivity #network, #connectivity #bluetooth,
 #control #pulseaudio, #control #backlight,

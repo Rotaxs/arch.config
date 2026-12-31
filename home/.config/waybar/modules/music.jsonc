@@ -1,0 +1,13 @@
+{
+    "custom/music": {
+        "return-type": "json",
+        "exec": "exec python3 \"$HOME/.config/waybar/scripts/music.py\" watch",
+        "exec-on-event": false,
+        "restart-interval": 5,
+        "on-click": "python3 \"$HOME/.config/waybar/scripts/dropdown.py\" music",
+        "on-click-right": "python3 \"$HOME/.config/waybar/scripts/music.py\" play-pause",
+        "on-scroll-up": "python3 \"$HOME/.config/waybar/scripts/music.py\" previous",
+        "on-scroll-down": "python3 \"$HOME/.config/waybar/scripts/music.py\" next",
+        "smooth-scrolling-threshold": 2
+    }
+}

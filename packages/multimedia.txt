@@ -1,6 +1,7 @@
 # 影音与录屏
 mpv
 amberol
+aur/folia-major-bin
 obs-studio
 scrcpy
 archlinuxcn/splayer-next

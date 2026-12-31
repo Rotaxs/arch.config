@@ -6,6 +6,7 @@
     "modules-left": [
         "niri/workspaces",
         "group/hardware",
+        "custom/music",
         "niri/window"
     ],
     "modules-center": [

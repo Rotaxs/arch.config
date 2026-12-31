@@ -10,10 +10,11 @@ def panels():
     from wifi_popup import Popup
     from bluetooth_popup import Bluetooth
     from controls import Audio, Brightness, Calendar
+    from music_popup import Music
     from notification_popup import Notifications
     from power_popup import Power
     return {"wifi": Popup, "bluetooth": Bluetooth, "audio": Audio,
-            "notification": Notifications,
+            "notification": Notifications, "music": Music,
             "brightness": Brightness, "power": Power, "calendar": Calendar}
 
 

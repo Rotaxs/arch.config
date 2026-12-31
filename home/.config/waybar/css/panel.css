@@ -266,3 +266,24 @@ window#panel-overlay {
     background: alpha(@danger, 0.14);
     color: @danger;
 }
+
+#control-panel.music #song {
+    font-size: 17px;
+    font-weight: bold;
+    color: @bright;
+}
+
+#transport button {
+    min-width: 40px;
+    min-height: 30px;
+    padding: 6px 10px;
+}
+
+#control-panel #transport #play {
+    background: @accent;
+    color: @base;
+}
+
+#control-panel #transport #play:hover {
+    background: shade(@accent, 1.1);
+}

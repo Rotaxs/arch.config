@@ -24,6 +24,12 @@
 
 新增链接时，先用 `./install.sh --config-only --dry-run` 预览，再运行 `./install.sh --config-only`。如果软件把软链接改写成普通文件，先把需要的修改合并回仓库。提交前用 `git status --short` 和 `git diff` 检查改动。
 
+## Waybar 音乐站
+
+左键点击硬件信息旁的音符打开音乐站，右键播放或暂停，滚轮上下切歌。点击面板中的「打开 Folia」启动或唤起播放器。Folia 播放或暂停时，状态栏和鼠标快捷操作优先控制它。没有可用的 Folia 会话时，自动跟随其他 MPRIS 播放器。多个播放器同时在线时，可在面板内切换控制对象。封面、切歌和拖动进度取决于播放器提供的信息和控制能力。
+
+播放时显示默认音频输出的六段频谱，暂停后停止采样。新装桌面默认带 Cava。已有桌面缺少 Cava 时可用 `parec` 和 `python-numpy`，也可运行 `sudo pacman -S --needed cava`。按两次 Mod+B 重启已打开的 Waybar。
+
 ## 开机登录界面
 
 在仓库根目录以普通用户运行 `python3 scripts/login.py`。脚本会安装 SDDM 和 Qt 6 主题，先启用 SDDM，再取消 `ly@tty2.service` 的开机自启，保留 Ly 和当前桌面。重启后默认选中 Niri，输入密码按回车登录。底部可切换用户和会话。

@@ -13,6 +13,7 @@ development = [
 desktop = [
   ".config/niri/*.kdl", ".config/niri/scripts/*.sh",
   ".config/waybar/*.jsonc", ".config/waybar/modules/*.jsonc",
+  ".config/waybar/modules/cava.conf",
   ".config/waybar/scripts/*.sh", ".config/waybar/scripts/*.py",
   ".config/waybar/css/*.css", ".config/waybar/style.css",
   ".config/wireplumber/wireplumber.conf.d/*.conf",

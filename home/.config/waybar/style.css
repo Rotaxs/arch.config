@@ -29,6 +29,7 @@ window#waybar > box {
 #session,
 #workspaces,
 #window,
+#custom-music,
 #custom-notification,
 #tray,
 #clock {
@@ -46,6 +47,7 @@ window#waybar > box {
 }
 
 #clock:hover,
+#custom-music:hover,
 #custom-notification:hover,
 #window:hover,
 #hardware #cpu:hover,
@@ -58,6 +60,10 @@ window#waybar > box {
 #session #idle_inhibitor:hover,
 #session #custom-power:hover {
     background-color: @surface1;
+}
+
+#custom-music.playing {
+    color: @accent;
 }
 
 tooltip {
