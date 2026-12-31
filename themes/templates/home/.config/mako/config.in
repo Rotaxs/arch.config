@@ -6,57 +6,70 @@ ignore-timeout=0
 history=1
 actions=1
 
-# 字体与文本格式
-font={{icons}}, {{chinese}}, {{ui}} 11
+# 标题约 17px，正文约 14px
+font={{chinese}}, {{icons}}, {{ui}} 11
 text-alignment=left
-format=<b>%s</b>\n%b
 markup=1
+format=<span size="large" weight="bold" foreground="{{bright}}">%s</span>\n%b
 
-# 布局与外观
+# 与 Waybar 下拉面板对齐
 anchor=top-right
 layer=overlay
-
-width=400
+width=352
 height=300
+outer-margin=0,10
+margin=6,0,8
+padding=12,16
 
-background-color={{base}}EE
+background-color={{base}}F7
 text-color={{text}}FF
 border-color={{border}}FF
 border-size=1
-border-radius=8
+border-radius=0
 
-outer-margin=15
-margin=8
-padding=12
-
-# 图标与进度条
+# 保留应用图标，进度填充不遮挡文字
 icons=1
-max-icon-size=48
+max-icon-size=40
 icon-location=left
-icon-border-radius=6
+icon-border-radius=0
+progress-color=over {{accent}}36
 
-progress-color=over {{accent}}FF
-
-# 条件重写区块
 [urgency=low]
-format=<b>󰂚 %s</b>\n%b
-
-[urgency=normal]
-format=<b>󰍡 %s</b>\n%b
+border-color={{selection}}FF
+format=<b>%s</b>\n%b
 
 [urgency=critical]
-format=<b>󰀪 %s</b>\n%b
 border-color={{danger}}FF
+format=<span size="large" weight="bold" foreground="{{danger}}">%s</span>\n%b
 
-# 用标题图标替代应用位图和通用消息图标。只匹配无线网络，保留有线和 VPN 的图标。
+# 只替换无线网络和蓝牙图标，保留有线网络和 VPN 的应用图标
 [desktop-entry=org.freedesktop.nm-applet body~=Wi-Fi]
 icons=0
-format=<span foreground="{{accent}}" size="large">󰖩</span>  <b>%s</b>\n%b
+format=<span size="large"><span foreground="{{accent}}">󰖩</span><b>  %s</b></span>\n%b
 
 [app-name=notify-send summary=Wi-Fi]
 icons=0
-format=<span foreground="{{accent}}" size="large">󰖩</span>  <b>%s</b>\n%b
+format=<span size="large"><span foreground="{{accent}}">󰖩</span><b>  %s</b></span>\n%b
 
 [app-name=blueman]
 icons=0
-format=<span foreground="{{accent}}" size="large">󰂯</span>  <b>%s</b>\n%b
+format=<span size="large"><span foreground="{{accent}}">󰂯</span><b>  %s</b></span>\n%b
+
+# Waybar 电源和电量通知
+[app-name=notify-send summary=电源状态]
+format=<span size="large"><span foreground="{{accent}}">󰚥</span><b>  %s</b></span>\n%b
+
+[app-name=notify-send summary=电池已充满]
+format=<span size="large" foreground="{{success}}">󰂅<b>  %s</b></span>\n%b
+
+[app-name=notify-send summary=低电量警告]
+format=<span size="large" foreground="{{warning}}">󰁻<b>  %s</b></span>\n%b
+
+[app-name=notify-send summary=电量极低]
+format=<span size="large" foreground="{{danger}}">󰁺<b>  %s</b></span>\n%b
+
+[hidden]
+format=另有 %h 条通知
+text-alignment=center
+text-color={{muted}}FF
+padding=7,16
