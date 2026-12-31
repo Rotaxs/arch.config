@@ -27,6 +27,7 @@ window#waybar > box {
 #control,
 #workspaces,
 #window,
+#custom-notification,
 #tray,
 #clock {
     background-color: @module_bg;
@@ -37,6 +38,7 @@ window#waybar > box {
 }
 
 #clock:hover,
+#custom-notification:hover,
 #window:hover,
 #hardware #cpu:hover,
 #hardware #memory:hover,

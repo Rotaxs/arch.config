@@ -224,3 +224,45 @@ window#panel-overlay {
 #power-actions button:active {
     background: alpha(@accent, 0.22);
 }
+
+#control-panel.notifications #dnd-on {
+    background: @accent;
+    color: @base;
+}
+
+#notification-group {
+    padding: 5px 6px 0;
+    color: @accent;
+    font-weight: bold;
+}
+
+#notification-card {
+    background: @panel_item_bg;
+    padding: 8px 4px 8px 12px;
+}
+
+#notification-card #summary,
+#notification-card #critical {
+    color: @bright;
+    font-weight: bold;
+}
+
+#notification-card #critical {
+    color: @danger;
+}
+
+#notification-card #message {
+    font-size: 13px;
+}
+
+#control-panel #notification-card #close {
+    min-width: 28px;
+    min-height: 28px;
+    padding: 0;
+    color: @muted;
+}
+
+#control-panel #notification-card #close:hover {
+    background: alpha(@danger, 0.14);
+    color: @danger;
+}

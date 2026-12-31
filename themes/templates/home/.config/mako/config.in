@@ -1,5 +1,5 @@
 # 全局与显示控制
-max-history=5
+max-history=50
 max-visible=3
 default-timeout=5000
 ignore-timeout=0
@@ -67,6 +67,10 @@ format=<span size="large" foreground="{{warning}}">󰁻<b>  %s</b></span>\n%b
 
 [app-name=notify-send summary=电量极低]
 format=<span size="large" foreground="{{danger}}">󰁺<b>  %s</b></span>\n%b
+
+# 勿扰时不弹窗，通知仍可在 Waybar 通知中心查看。
+[mode=dnd]
+invisible=1
 
 [hidden]
 format=另有 %h 条通知

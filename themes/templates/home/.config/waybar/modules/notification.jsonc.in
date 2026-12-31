@@ -1,13 +1,19 @@
 {
     "custom/notification": {
-        "format": "<span color='{{warning}}'>\uf0a2</span>",
-        "format-dnd": "<span color='{{muted}}'>\uf078</span>",
-        "tooltip-format": "{text}",
-        "on-click": "makoctl dismiss",
-        "on-click-right": "makoctl mode -t dnd",
         "return-type": "json",
-        "exec-if": "pgrep mako",
-        "exec": "printf '{\"text\": \"\\uf0a2\"}'",
-        "interval": 30
+        "format": "{icon}{text}",
+        "format-icons": {
+            "empty": "<span color='{{muted}}'>󰂜</span>",
+            "pending": "<span color='{{accent}}'>󰂚</span>",
+            "dnd": "<span color='{{warning}}'>󰂛</span>",
+            "offline": "<span color='{{danger}}'>󰂛</span>"
+        },
+        "hide-empty-text": false,
+        "exec": "exec python3 \"$HOME/.config/waybar/scripts/notifications.py\" watch",
+        "exec-on-event": false,
+        "restart-interval": 5,
+        "on-click": "python3 \"$HOME/.config/waybar/scripts/dropdown.py\" notification",
+        "on-click-right": "makoctl mode -t dnd",
+        "on-click-middle": "python3 \"$HOME/.config/waybar/scripts/notifications.py\" clear"
     }
 }

@@ -33,6 +33,7 @@ class PanelTests(unittest.TestCase):
         commands = [configs[key]["on-click"] for key in configs["group/control"]["modules"]
                     if key != "battery"]
         commands.append(configs["clock"]["on-click"])
+        commands.append(configs["custom/notification"]["on-click"])
         self.assertEqual(set(commands), {f'python3 "$HOME/.config/waybar/scripts/dropdown.py" {kind}'
                                         for kind in dropdown.panels()})
         self.assertIn("set-mute", configs["pulseaudio"]["on-click-right"])
@@ -135,16 +136,18 @@ class PanelTests(unittest.TestCase):
         self.assertEqual(source, ("mic", [device("mic")]))
         panel = controls.Audio()
         panel.rows, panel.slider, panel.reload = Mock(), Mock(), Mock()
-        with patch.object(controls, "Gtk"), patch.object(controls, "button") as button, \
-                patch.object(controls, "item") as item:
-            panel.render({"sink": ("speakers", [device("speakers")]), "source": source})
+        with patch.object(controls, "Gtk") as gtk, patch.object(controls, "button") as button:
+            panel.render({"sink": ("speakers", [device("speakers"), device("headphones")]),
+                          "source": source})
             volume = panel.slider.call_args_list[0].args
             self.assertEqual(volume[1], 50)
             self.assertEqual(volume[3](75), ("pactl", "set-sink-volume", "speakers", "75%"))
             button.call_args.args[1]()
             panel.reload.assert_called_with("pactl", "set-source-mute", "mic", "toggle")
-            item.return_value.connect.call_args_list[0].args[1](None)
-            panel.reload.assert_called_with("pactl", "set-default-sink", "speakers")
+            signal, select, name = gtk.Button.return_value.connect.call_args.args
+            self.assertEqual((signal, name), ("clicked", "headphones"))
+            select(None, name)
+            panel.reload.assert_called_with("pactl", "set-default-sink", "headphones")
 
     def test_power_strip(self):
         panel = power.Power()

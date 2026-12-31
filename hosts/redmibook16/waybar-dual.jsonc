@@ -13,6 +13,7 @@
             "clock"
         ],
         "modules-right": [
+            "custom/notification",
             "tray",
             "group/control"
         ]
