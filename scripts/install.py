@@ -11,6 +11,7 @@ import sys
 import tempfile
 
 import deploy
+import login
 import package_sync
 from theme import ROOT, generate
 
@@ -73,7 +74,7 @@ def arguments():
     p.add_argument("--config-only", action="store_true", help="只部署用户文件，不联网、不提权")
     p.add_argument("--no-services", action="store_true", help="不启用系统服务")
     p.add_argument("--setup-repos", action="store_true", help="备份后按需追加 archlinuxcn 或 multilib，安装所需密钥环")
-    p.add_argument("--ly-theme", action="store_true", help="同时合并 Ly 的四种颜色")
+    p.add_argument("--ly-theme", action="store_true", help="改用 Ly 并合并其四种颜色")
     mode = p.add_mutually_exclusive_group()
     mode.add_argument("--dry-run", action="store_true", help="预览变更，不写入")
     mode.add_argument("--check", action="store_true", help="检查差异，有差异返回 1")
@@ -269,6 +270,11 @@ def service_plan(units):
     missing = [u for u in units if subprocess.run(
         ["systemctl", "--root=/", "is-enabled", "--quiet", u], stderr=subprocess.DEVNULL
     ).returncode]
+    greeter = []
+    if login.SDDM in missing:
+        login.check_manager()
+        missing.remove(login.SDDM)
+        greeter = [[sys.executable, str(ROOT / "scripts/login.py")]]
     if "ly@tty2.service" in missing:
         system = Path("/etc/systemd/system")
         if (system / "display-manager.service").exists() or any(
@@ -280,7 +286,7 @@ def service_plan(units):
                              text=True, capture_output=True)
         if tty.stdout.strip() == "enabled":
             commands.append(["sudo", "systemctl", "disable", "getty@tty2.service"])
-    return commands
+    return commands + greeter
 
 
 def ly_plan():
@@ -326,6 +332,9 @@ def main():
     print(f"设备 {args.host} · 模块 {' '.join(args.modules)}", flush=True)
     check_config()
     packages, units = read_manifest(args.modules, args.host)
+    if args.ly_theme:
+        packages = ["ly" if name == "sddm" else name for name in packages]
+        units = [login.LY if unit == login.SDDM else unit for unit in units]
     changes = deploy.plan(HOME, args.modules, args.host)
     commands, services, ly = [], [], []
     additions = ""

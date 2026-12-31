@@ -1,18 +1,17 @@
 @import "color.css";
 
-
+#connectivity #network,
+#connectivity #bluetooth,
 #control #pulseaudio,
 #control #backlight,
-#control #battery,
-#control #network,
-#control #bluetooth,
-#control #idle_inhibitor,
-#control #custom-power {
-    border: none; 
+#session #battery,
+#session #idle_inhibitor,
+#session #custom-power {
+    border: none;
     box-shadow: none;
     background-color: transparent;
     color: @text;
-    padding: 2px 8px;
-    margin: 0; 
+    padding: 2px 7px;
+    margin: 0;
     transition: all 0.2s ease-in-out;
 }

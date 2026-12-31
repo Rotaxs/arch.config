@@ -1,12 +1,22 @@
 {
+    "group/connectivity": {
+        "orientation": "horizontal",
+        "modules": [
+            "network",
+            "bluetooth"
+        ]
+    },
     "group/control": {
         "orientation": "horizontal",
         "modules": [
             "pulseaudio",
-            "backlight",
+            "backlight"
+        ]
+    },
+    "group/session": {
+        "orientation": "horizontal",
+        "modules": [
             "battery",
-            "network",
-            "bluetooth",
             "idle_inhibitor",
             "custom/power"
         ]

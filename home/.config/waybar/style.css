@@ -24,7 +24,9 @@ window#waybar > box {
 }
 
 #hardware,
+#connectivity,
 #control,
+#session,
 #workspaces,
 #window,
 #custom-notification,
@@ -37,18 +39,24 @@ window#waybar > box {
     transition: all 0.2s ease-in-out;
 }
 
+#connectivity,
+#control,
+#session {
+    padding: 2px 5px;
+}
+
 #clock:hover,
 #custom-notification:hover,
 #window:hover,
 #hardware #cpu:hover,
 #hardware #memory:hover,
+#connectivity #network:hover,
+#connectivity #bluetooth:hover,
 #control #pulseaudio:hover,
 #control #backlight:hover,
-#control #battery:hover,
-#control #network:hover,
-#control #bluetooth:hover,
-#control #idle_inhibitor:hover,
-#control #custom-power:hover {
+#session #battery:hover,
+#session #idle_inhibitor:hover,
+#session #custom-power:hover {
     background-color: @surface1;
 }
 

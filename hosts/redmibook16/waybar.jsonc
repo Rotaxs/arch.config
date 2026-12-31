@@ -12,8 +12,10 @@
         "clock"
     ],
     "modules-right": [
-        "custom/notification",
         "tray",
-        "group/control"
+        "custom/notification",
+        "group/connectivity",
+        "group/control",
+        "group/session"
     ]
 }

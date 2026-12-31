@@ -30,8 +30,10 @@ class PanelTests(unittest.TestCase):
         configs = {}
         for path in (BAR / "modules").glob("*.jsonc"):
             configs.update(json.loads(path.read_text()))
-        modules = configs["group/control"]["modules"]
-        self.assertIn("idle_inhibitor", modules)
+        groups = ("group/connectivity", "group/control", "group/session")
+        modules = [key for group in groups for key in configs[group]["modules"]]
+        self.assertEqual(modules, ["network", "bluetooth", "pulseaudio", "backlight",
+                                   "battery", "idle_inhibitor", "custom/power"])
         self.assertEqual(set(configs["idle_inhibitor"]["format-icons"]), {"activated", "deactivated"})
         commands = [configs[key]["on-click"] for key in modules
                     if key not in {"battery", "idle_inhibitor"}]

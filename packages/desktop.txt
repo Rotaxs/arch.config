@@ -6,7 +6,7 @@ mako
 libnotify
 hyprlock
 swayidle
-ly
+sddm
 polkit-gnome
 xwayland-satellite
 xdg-desktop-portal
