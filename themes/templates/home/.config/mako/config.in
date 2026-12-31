@@ -47,3 +47,16 @@ format=<b>󰍡 %s</b>\n%b
 [urgency=critical]
 format=<b>󰀪 %s</b>\n%b
 border-color={{danger}}FF
+
+# 用标题图标替代应用位图和通用消息图标。只匹配无线网络，保留有线和 VPN 的图标。
+[desktop-entry=org.freedesktop.nm-applet body~=Wi-Fi]
+icons=0
+format=<span foreground="{{accent}}" size="large">󰖩</span>  <b>%s</b>\n%b
+
+[app-name=notify-send summary=Wi-Fi]
+icons=0
+format=<span foreground="{{accent}}" size="large">󰖩</span>  <b>%s</b>\n%b
+
+[app-name=blueman]
+icons=0
+format=<span foreground="{{accent}}" size="large">󰂯</span>  <b>%s</b>\n%b

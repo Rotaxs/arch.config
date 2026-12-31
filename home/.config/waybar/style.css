@@ -2,6 +2,7 @@
 @import "css/workspaces.css";
 @import "css/window.css";
 @import "css/hardware.css";
+@import "css/tray.css";
 @import "css/control.css";
 
 * {

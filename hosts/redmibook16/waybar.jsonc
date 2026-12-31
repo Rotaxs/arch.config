@@ -5,13 +5,14 @@
     ],
     "modules-left": [
         "niri/workspaces",
+        "group/hardware",
         "niri/window"
     ],
     "modules-center": [
         "clock"
     ],
     "modules-right": [
-        "group/hardware",
+        "tray",
         "group/control"
     ]
 }

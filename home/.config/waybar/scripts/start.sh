@@ -19,4 +19,7 @@ if [[ ${1:-} == --profile ]]; then
     printf '%s\n' "$profile"
     exit 0
 fi
+if [[ -n ${NIRI_SOCKET:-} ]]; then
+    python3 "$config_dir/waybar/scripts/tray_focus.py" "$$" &
+fi
 exec waybar -c "$profile" -s "$config_dir/waybar/style.css"

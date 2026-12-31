@@ -1,0 +1,14 @@
+{
+    "tray": {
+        "icon-size": 16,
+        "spacing": 2,
+        "show-passive-items": false,
+        "icons": {
+            "nm-applet": false,
+            "blueman": false
+        },
+        "orders": {
+            "fcitx5": -100
+        }
+    }
+}
