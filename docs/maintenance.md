@@ -21,7 +21,7 @@
 
 例如要纳入 `~/.config/tmux/tmux.conf`，先放到 `home/.config/tmux/tmux.conf`，在 `terminal` 数组里添加 `".config/tmux/tmux.conf",`，再运行 `./install.sh --config-only --modules terminal`。以后编辑已链接文件就可以了。若不再管理某项，移除匹配规则后检查旧链接，安装器不会主动清理它。
 
-主题文件的编辑入口在 [themes/templates/](../themes/templates/)。运行 `python3 scripts/theme.py --check` 可以看到有差异的文件及源模板。**重新生成会替换输出文件**，先将手改内容保留到模板，再运行 `python3 scripts/theme.py`，将模板和生成结果一起提交。Qt6ct 的本机路径通过 `./install.sh --config-only` 合并。登录界面配色需在桌面安装时另选 `--ly-theme`。
+主题文件的编辑入口在 [themes/templates/](../themes/templates/)。运行 `python3 scripts/theme.py --check` 可以看到有差异的文件及源模板。**重新生成会替换输出文件**，先将手改内容保留到模板，再运行 `python3 scripts/theme.py`，将模板和生成结果一起提交。Qt6ct 的本机路径通过 `./install.sh --config-only` 合并。默认桌面首次启用 SDDM 时会部署 [登录主题](../etc/sddm/)。修改模板后运行 `python3 scripts/theme.py`，再用 `python3 scripts/login.py --theme` 将主题和当前模糊壁纸复制到系统目录。新装时仍想用 Ly 可指定 `--ly-theme`。
 
 ## 设备和首次登录
 

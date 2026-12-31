@@ -1,0 +1,12 @@
+import QtQuick
+
+QtObject {
+    readonly property string family: "{{chinese}}"
+    readonly property color base: "{{base}}"
+    readonly property color surface: "{{surface}}"
+    readonly property color text: "{{text}}"
+    readonly property color bright: "{{bright}}"
+    readonly property color accent: "{{accent}}"
+    readonly property color danger: "{{danger}}"
+    readonly property int rounding: {{radius.panel}}
+}

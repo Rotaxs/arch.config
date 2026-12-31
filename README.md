@@ -24,6 +24,19 @@
 
 新增链接时，先用 `./install.sh --config-only --dry-run` 预览，再运行 `./install.sh --config-only`。如果软件把软链接改写成普通文件，先把需要的修改合并回仓库。提交前用 `git status --short` 和 `git diff` 检查改动。
 
+## 开机登录界面
+
+在仓库根目录以普通用户运行 `python3 scripts/login.py`。脚本会安装 SDDM 和 Qt 6 主题，先启用 SDDM，再取消 `ly@tty2.service` 的开机自启，保留 Ly 和当前桌面。重启后默认选中 Niri，输入密码按回车登录。底部可切换用户和会话。
+
+| 操作 | 命令 |
+| --- | --- |
+| 只看切换计划 | `python3 scripts/login.py --dry-run` |
+| 已安装 SDDM 时预览仓库主题 | `python3 scripts/login.py --preview` |
+| 更新登录界面主题和背景 | `python3 scripts/login.py --theme` |
+| 下次启动恢复 Ly | `python3 scripts/login.py --restore-ly` |
+
+登录界面只使用安装时复制的模糊图，所有本机用户都可以看到。更换壁纸后可用 `--theme` 重新同步，未生成锁屏背景时使用深色底。若图形登录异常，按 Ctrl+Alt+F3 进入 TTY，登录后在仓库目录执行恢复命令并重启。
+
 ## niri 自动锁屏与省电
 
 已有桌面可运行 `sudo pacman -S --needed swayidle`，再注销并重新登录 niri。新装桌面会自动包含该软件。

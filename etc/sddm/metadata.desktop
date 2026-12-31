@@ -1,0 +1,8 @@
+[SddmGreeterTheme]
+Name=Arch Niri
+Description=Hyprlock companion for Niri
+Type=sddm-theme
+Version=1.0
+MainScript=Main.qml
+Theme-Id=arch-niri
+QtVersion=6
