@@ -1,4 +1,4 @@
-@import "css/color.css";
+@import "css/transparency.css";
 @import "css/workspaces.css";
 @import "css/window.css";
 @import "css/hardware.css";
@@ -17,7 +17,7 @@ window#waybar {
 }
 
 window#waybar > box {
-    background-color: @base;
+    background-color: @bar_bg;
     color: @text;
     border-radius: 6px;
     padding: 0 4px;
@@ -27,8 +27,9 @@ window#waybar > box {
 #control,
 #workspaces,
 #window,
+#tray,
 #clock {
-    background-color: @surface0;
+    background-color: @module_bg;
     border-radius: 8px;
     padding: 2px 10px;
     margin: 3px 4px;

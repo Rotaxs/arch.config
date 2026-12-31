@@ -1,4 +1,4 @@
-@import "color.css";
+@import "transparency.css";
 
 window#panel-overlay {
     background: transparent;
@@ -6,7 +6,7 @@ window#panel-overlay {
 }
 
 #control-panel {
-    background: @base;
+    background: @panel_bg;
     color: @text;
     border: 1px solid @border;
     border-radius: 14px;
@@ -30,14 +30,14 @@ window#panel-overlay {
 }
 
 #control-panel calendar {
-    background: @base;
+    background: transparent;
     border: none;
     color: @text;
     padding: 4px;
 }
 
 #control-panel calendar.highlight {
-    background: @base;
+    background: transparent;
     color: @accent;
 }
 
@@ -59,7 +59,7 @@ window#panel-overlay {
     min-width: 40px;
     min-height: 36px;
     padding: 0;
-    background: @surface1;
+    background: @panel_item_bg;
     color: @accent;
 }
 
@@ -92,7 +92,7 @@ window#panel-overlay {
 
 #header button,
 #control-panel #connected {
-    background: @surface1;
+    background: @panel_item_bg;
     color: @accent;
 }
 
@@ -106,7 +106,7 @@ window#panel-overlay {
 }
 
 #login {
-    background: @surface1;
+    background: @panel_item_bg;
     border-radius: 9px;
     padding: 10px;
     color: @text;
@@ -155,7 +155,7 @@ window#panel-overlay {
 
 #control-panel #metric {
     padding: 9px 12px;
-    background: @surface1;
+    background: @panel_item_bg;
     border-radius: 8px;
 }
 
@@ -165,7 +165,7 @@ window#panel-overlay {
 
 #control-panel #option {
     padding: 6px;
-    background: @surface1;
+    background: @panel_item_bg;
     color: @accent;
 }
 
@@ -203,7 +203,7 @@ window#panel-overlay {
 #power-actions button {
     min-height: 64px;
     padding: 10px 4px;
-    background: @surface1;
+    background: @panel_item_bg;
     border-radius: 10px;
     font-size: 13px;
     transition: background-color 140ms ease;
