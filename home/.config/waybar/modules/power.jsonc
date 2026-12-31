@@ -1,4 +1,13 @@
 {
+    "idle_inhibitor": {
+        "format": "{icon}",
+        "format-icons": {
+            "activated": "<span color='#b2cbe0'></span>",
+            "deactivated": "<span color='#a0a0a0'></span>"
+        },
+        "tooltip-format-activated": "演示模式已开启，点击恢复自动锁屏和省电",
+        "tooltip-format-deactivated": "点击开启演示模式，暂停自动锁屏和省电"
+    },
     "custom/power": {
         "format": "<span color='#d18b8b'>⏻</span>",
         "tooltip": false,

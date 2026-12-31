@@ -47,6 +47,7 @@ window#waybar > box {
 #control #battery:hover,
 #control #network:hover,
 #control #bluetooth:hover,
+#control #idle_inhibitor:hover,
 #control #custom-power:hover {
     background-color: @surface1;
 }

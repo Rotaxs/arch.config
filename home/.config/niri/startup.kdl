@@ -1,4 +1,5 @@
 spawn-sh-at-startup "~/.config/waybar/scripts/manager.sh"
+spawn-sh-at-startup "~/.config/niri/scripts/swayidle.sh"
 // Fcitx5 由 niri-session 的 XDG 自启动服务启动。
 spawn-at-startup "/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1"
 spawn-at-startup "awww-daemon"

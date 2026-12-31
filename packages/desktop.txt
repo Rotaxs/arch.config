@@ -5,6 +5,7 @@ wofi
 mako
 libnotify
 hyprlock
+swayidle
 ly
 polkit-gnome
 xwayland-satellite

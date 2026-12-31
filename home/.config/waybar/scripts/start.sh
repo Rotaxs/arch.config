@@ -2,23 +2,30 @@
 set -euo pipefail
 config_dir="${XDG_CONFIG_HOME:-$HOME/.config}"
 host=$(realpath "$config_dir/niri/host")
-profile="$host/waybar.jsonc"
 
-# 只有指定的两台显示器都在工作时才用精简副栏。
-if [[ -f "$host/waybar-dual.jsonc" ]]; then
-    outputs=$(niri msg --json outputs 2>/dev/null || echo '{}')
-    if jq -e --slurpfile bars "$host/waybar-dual.jsonc" '
-        . as $outputs | all($bars[0][]; $outputs[.output].current_mode != null)
-    ' <<< "$outputs" >/dev/null; then
-        profile="$host/waybar-dual.jsonc"
-    elif ! jq -e --slurpfile bar "$profile" '.[$bar[0].output].current_mode != null' <<< "$outputs" >/dev/null; then
-        profile="$host/../generic/waybar.jsonc"
+select_profile() {
+    if [[ ! -f "$host/waybar-dual.jsonc" ]]; then
+        printf '%s\n' "$host/waybar.jsonc"
+        return
     fi
-fi
-if [[ ${1:-} == --profile ]]; then
-    printf '%s\n' "$profile"
-    exit 0
-fi
+    # 仅计算一次。查询失败或所有屏幕暂时断开时，管理器保留当前栏并重试。
+    niri msg --json outputs | jq -er --arg host "$host" \
+        --slurpfile dual "$host/waybar-dual.jsonc" --slurpfile bar "$host/waybar.jsonc" '
+        . as $outputs |
+        if all($dual[0][]; $outputs[.output].current_mode != null) then
+            $host + "/waybar-dual.jsonc"
+        elif .[$bar[0].output].current_mode != null then
+            $host + "/waybar.jsonc"
+        elif any(.[]; .current_mode != null) then
+            $host + "/../generic/waybar.jsonc"
+        else empty end'
+}
+
+case ${1:-} in
+    --profile) select_profile; exit ;;
+    --config) profile=$2 ;;
+    *) profile=$(select_profile) || profile="$host/../generic/waybar.jsonc" ;;
+esac
 if [[ -n ${NIRI_SOCKET:-} ]]; then
     python3 "$config_dir/waybar/scripts/tray_focus.py" "$$" &
 fi

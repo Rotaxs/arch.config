@@ -30,8 +30,11 @@ class PanelTests(unittest.TestCase):
         configs = {}
         for path in (BAR / "modules").glob("*.jsonc"):
             configs.update(json.loads(path.read_text()))
-        commands = [configs[key]["on-click"] for key in configs["group/control"]["modules"]
-                    if key != "battery"]
+        modules = configs["group/control"]["modules"]
+        self.assertIn("idle_inhibitor", modules)
+        self.assertEqual(set(configs["idle_inhibitor"]["format-icons"]), {"activated", "deactivated"})
+        commands = [configs[key]["on-click"] for key in modules
+                    if key not in {"battery", "idle_inhibitor"}]
         commands.append(configs["clock"]["on-click"])
         commands.append(configs["custom/notification"]["on-click"])
         self.assertEqual(set(commands), {f'python3 "$HOME/.config/waybar/scripts/dropdown.py" {kind}'
