@@ -5,6 +5,7 @@ from gi.repository import Gio, GLib
 
 ADAPTER = "org.bluez.Adapter1"
 DEVICE = "org.bluez.Device1"
+BATTERY = "org.bluez.Battery1"
 AGENT_PATH = "/org/waybar/BluetoothAgent"
 AGENT_XML = """
 <node><interface name="org.bluez.Agent1">
@@ -60,11 +61,24 @@ class BlueZ:
                   GLib.Variant("(ssv)", (interface, name, GLib.Variant("b", value))))
 
     def devices(self):
+        objects = self.objects()
+        batteries = {}
+        for path, interfaces in objects.items():
+            battery = interfaces.get(BATTERY)
+            if not battery:
+                continue
+            percentage = battery.get("Percentage")
+            if percentage is not None and 0 <= percentage <= 100:
+                # Component batteries refer to their parent via Device.
+                parent = battery.get("Device", path)
+                batteries.setdefault(parent, {})[battery.get("Identifier", "")] = percentage
+
         devices = []
-        for path, interfaces in self.objects().items():
+        for path, interfaces in objects.items():
             info = interfaces.get(DEVICE)
             if info is not None and info.get("Adapter") == self.adapter:
-                devices.append({**info, "path": path})
+                devices.append({**info, "path": path,
+                                "batteries": batteries.get(path, {}) if info.get("Connected") else {}})
         return sorted(devices, key=lambda d: (not d.get("Connected", False),
                       not d.get("Paired", False), label(d.get("Alias", "")).casefold()))
 

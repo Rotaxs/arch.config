@@ -4,6 +4,8 @@ from threading import Event
 from bluez import ADAPTER, BlueZ, label
 from panel import Gdk, GLib, Gtk, Panel, button, clear, item
 
+BATTERY_ICONS = "󰂎󰁺󰁻󰁼󰁽󰁾󰁿󰂀󰂁󰂂󰁹"
+
 
 def paired(device):
     return bool(device.get("Paired") or device.get("Bonded"))
@@ -11,6 +13,28 @@ def paired(device):
 
 def name(device):
     return label(device.get("Alias") or device.get("Address") or "未知设备")
+
+
+def battery_level(value):
+    return f"{BATTERY_ICONS[value // 10]} {value}%"
+
+
+def device_state(device):
+    state = "已连接" if device.get("Connected") else "已配对" if paired(device) else "未配对"
+    if device.get("Trusted"):
+        state += "  已信任"
+    batteries = device.get("batteries", {}).copy()
+    total = batteries.pop("", None)
+    if total is not None:
+        state += f"  {battery_level(total)}"
+    if batteries:
+        levels = []
+        for key, title in (("left", "左"), ("right", "右"), ("case", "盒")):
+            if key in batteries:
+                levels.append(f"{title} {battery_level(batteries.pop(key))}")
+        levels.extend(f"{label(key)} {battery_level(value)}" for key, value in sorted(batteries.items()))
+        state += "\n" + "  ".join(levels)
+    return state
 
 
 def pairing_reply(method, code):
@@ -92,17 +116,15 @@ class Bluetooth(Panel):
         if self.selected is not None:
             return
         # RSSI changes alone should not replace buttons under the pointer.
-        signature = [(d["path"], name(d), paired(d), d.get("Connected"), d.get("Trusted"))
-                     for d in devices]
+        signature = [(d["path"], name(d), paired(d), d.get("Connected"),
+                      d.get("Trusted"), d.get("batteries")) for d in devices]
         if getattr(self, "signature", None) == signature:
             return
         self.signature = signature
         clear(self.rows)
         for device in devices:
             connected = device.get("Connected", False)
-            state = "已连接" if connected else "已配对" if paired(device) else "未配对"
-            if device.get("Trusted"):
-                state += " · 已信任"
+            state = device_state(device)
             row = item(name(device), state, "󰂱" if connected else "󰂯", connected)
             row.set_tooltip_text(device.get("Address", ""))
             row.connect("clicked", self.choose, device)

@@ -188,6 +188,44 @@ class PanelTests(unittest.TestCase):
 
 
 class BluetoothTests(unittest.TestCase):
+    def test_battery_refresh_and_disconnect(self):
+        controller = bluez.BlueZ.__new__(bluez.BlueZ)
+        controller.adapter = "/adapter"
+        info = {"Adapter": "/adapter", "Connected": True, "Paired": True, "Trusted": True}
+        device = {bluez.DEVICE: info}
+        controller.objects = Mock(return_value={"/mouse": device})
+        panel = bt.Bluetooth()
+        panel.selected = None
+        panel.rows, panel.scroll = Mock(), Mock()
+        panel.rows.get_children.return_value = []
+        with patch.object(bt, "item") as item:
+            panel.update(controller.devices())
+            self.assertEqual(item.call_args.args[1], "已连接  已信任")
+            for value, icon in ((100, "󰁹"), (85, "󰂁"), (0, "󰂎")):
+                device[bluez.BATTERY] = {"Percentage": value}
+                panel.update(controller.devices())
+                self.assertEqual(item.call_args.args[1], f"已连接  已信任  {icon} {value}%")
+            device[bluez.BATTERY] = {"Source": "HID"}
+            panel.update(controller.devices())
+            self.assertEqual(item.call_args.args[1], "已连接  已信任")
+            info["Connected"] = False
+            device[bluez.BATTERY] = {"Percentage": 80}
+            panel.update(controller.devices())
+            self.assertEqual(item.call_args.args[1], "已配对  已信任")
+
+    def test_component_batteries(self):
+        controller = bluez.BlueZ.__new__(bluez.BlueZ)
+        controller.adapter = "/adapter"
+        controller.objects = Mock(return_value={
+            "/buds": {bluez.DEVICE: {"Adapter": "/adapter", "Connected": True}},
+            "/a": {bluez.BATTERY: {"Device": "/buds", "Identifier": "case", "Percentage": 90}},
+            "/b": {bluez.BATTERY: {"Device": "/buds", "Identifier": "right", "Percentage": 70}},
+            "/c": {bluez.BATTERY: {"Device": "/buds", "Identifier": "left", "Percentage": 65}},
+            "/d": {bluez.BATTERY: {"Device": "/other", "Identifier": "left", "Percentage": 10}},
+        })
+        device, = controller.devices()
+        self.assertEqual(bt.device_state(device), "已连接\n左 󰁿 65%  右 󰂀 70%  盒 󰂂 90%")
+
     def test_cache_before_discovery(self):
         panel = bt.Bluetooth()
         panel.power, panel.rows, panel.status = Mock(), Mock(), Mock()
