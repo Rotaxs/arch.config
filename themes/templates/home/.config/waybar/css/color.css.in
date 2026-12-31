@@ -9,4 +9,4 @@
 @define-color danger {{danger}};
 @define-color accent {{accent}};
 
-* { font-family: "{{mono}}", "{{icons}}", "{{ui}}"; }
+* { font-family: "{{mono}}", "{{icons}}", "{{chinese}}", "{{ui}}"; }
