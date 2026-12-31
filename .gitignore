@@ -9,6 +9,8 @@
 /home/.local/share/fcitx5/rime/*
 !/home/.local/share/fcitx5/rime/*.custom.yaml
 
+/home/Pictures/Wallpapers
+
 # 由已链接的桌面程序自动写入，保留在本机
 /home/.config/fish/fish_variables
 /home/.config/fish/fish_history
