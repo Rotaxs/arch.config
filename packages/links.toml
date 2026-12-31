@@ -20,7 +20,7 @@ desktop = [
   ".config/Thunar/uca.xml", ".config/Thunar/accels.scm", ".config/Thunar/paste-clipboard-image.sh",
   ".config/gtk-3.0/settings.ini", ".config/gtk-4.0/settings.ini",
   ".config/qt6ct/colors/aozu.conf", ".config/environment.d/qt.conf",
-  ".config/hypr/hyprlock.conf", ".config/mako/config",
+  ".config/hypr/hyprlock.conf", ".config/hypr/battery.sh", ".config/mako/config",
   ".config/xdg-desktop-portal/niri-portals.conf", "Pictures/Wallpapers/images/wallpaper*.png",
   "Pictures/Wallpapers/images/wallpaper*.jpg",
 ]

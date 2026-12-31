@@ -18,6 +18,7 @@ ROOT = Path.home() / "Pictures/Wallpapers"
 # 旧目录中的个人壁纸也可继续使用，不移动或覆盖。
 ROOTS = (ROOT, Path.home() / "Pictures/Wallpaper")
 CONFIG = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "wofi"
+LOCK_BACKGROUND = CONFIG.parent / "hypr/lock-background.png"
 CACHE = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "wofi/wallpaper"
 RUNTIME = Path(os.environ.get("XDG_RUNTIME_DIR", "/tmp")) / f"wofi-wallpaper-{os.getuid()}"
 OVERVIEW_FILTER = "scale=960:-2,gblur=sigma=20,eq=brightness=-0.10"
@@ -113,6 +114,22 @@ def wallpaper_outputs(namespace=None):
         time.sleep(0.2)
 
 
+def sync_lock_background(blurred):
+    # Replace the link atomically so a concurrent lock never sees a partial image.
+    temporary = LOCK_BACKGROUND.with_name(f".lock-background-{os.getpid()}")
+    try:
+        LOCK_BACKGROUND.parent.mkdir(parents=True, exist_ok=True)
+        if LOCK_BACKGROUND.exists() and not LOCK_BACKGROUND.is_symlink():
+            raise FileExistsError(LOCK_BACKGROUND)
+        temporary.symlink_to(blurred)
+        try:
+            temporary.replace(LOCK_BACKGROUND)
+        finally:
+            temporary.unlink(missing_ok=True)
+    except OSError as error:
+        notify(f"锁屏背景同步失败：{error}")
+
+
 def sync_overview(path=None):
     try:
         # 选择器总是同时设置所有屏幕。登录时以默认实例实际恢复的内容为准。
@@ -127,9 +144,14 @@ def sync_overview(path=None):
         else:
             images = {path: []}
         CACHE.mkdir(parents=True, exist_ok=True)
+        # 多屏恢复不同壁纸时，锁屏统一使用内屏的背景。
+        primary = next((p for p, names in images.items()
+                        if any(name.startswith("eDP") for name in names)), next(iter(images)))
+        lock_image = cached_image(primary, OVERVIEW_FILTER)
+        sync_lock_background(lock_image)
         wallpaper_outputs("overview")
         for source, outputs in images.items():
-            blurred = cached_image(source, OVERVIEW_FILTER)
+            blurred = lock_image if source == primary else cached_image(source, OVERVIEW_FILTER)
             target = ["-o", ",".join(outputs)] if outputs else []
             subprocess.run(["awww", "img", "-n", "overview", *target, "-t", "none", str(blurred)],
                            check=True, capture_output=True, text=True, timeout=10)
