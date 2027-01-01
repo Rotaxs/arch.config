@@ -1,5 +1,6 @@
 @import "css/transparency.css";
 @import "css/appearance.css";
+@import "css/hover.css";
 @import "css/workspaces.css";
 @import "css/window.css";
 @import "css/hardware.css";
@@ -57,24 +58,12 @@ window#waybar > box {
 
 #launcher #custom-apps,
 #custom-music.playing,
+#launcher *:hover > label,
 #launcher label:hover {
     color: @accent;
 }
 
-#launcher label:hover,
-#clock:hover,
-#custom-music:hover,
-#custom-notification:hover,
-#window:hover,
-#hardware #cpu:hover,
-#hardware #memory:hover,
-#connectivity #network:hover,
-#connectivity #bluetooth:hover,
-#control #pulseaudio:hover,
-#control #backlight:hover,
-#session #battery:hover,
-#session #idle_inhibitor:hover,
-#session #custom-power:hover {
+#window:hover {
     background-color: @surface1;
 }
 

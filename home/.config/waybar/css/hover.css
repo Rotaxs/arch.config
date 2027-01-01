@@ -1,0 +1,25 @@
+/* Waybar 0.16 的自定义模块可能由标签的直属父容器接收悬浮状态。 */
+#workspaces button:hover,
+#launcher *:hover > label,
+#launcher label:hover,
+#clock:hover,
+*:hover > #custom-music,
+#custom-music:hover,
+*:hover > #custom-notification,
+#custom-notification:hover,
+#tray > widget:hover > image,
+#tray > widget > image:hover,
+#hardware #cpu:hover,
+#hardware #memory:hover,
+#connectivity #network:hover,
+#connectivity #bluetooth:hover,
+#control #pulseaudio:hover,
+#control #backlight:hover,
+#session #battery:hover,
+#session #idle_inhibitor:hover,
+#session *:hover > #custom-power,
+#session #custom-power:hover {
+    background-color: @surface1;
+    box-shadow: inset 0 0 0 1px alpha(@bright, 0.14),
+                0 1px 3px alpha(black, 0.35);
+}

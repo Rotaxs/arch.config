@@ -7,14 +7,10 @@
 
 #tray > widget > image {
     padding: 0 4px;
-    transition: background-color 0.2s ease-in-out;
+    transition: background-color 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
 }
 
-#tray > widget:hover > image {
-    background-color: @surface1;
-}
-
-#tray > .needs-attention > image {
+#tray > widget.needs-attention > image {
     background-color: alpha(@danger, 0.18);
 }
 

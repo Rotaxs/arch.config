@@ -15,7 +15,6 @@
 }
 
 #workspaces button:hover {
-    background-color: @surface1;
     color: @text;
 }
 
