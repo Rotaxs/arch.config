@@ -23,6 +23,7 @@ window#waybar > box {
     padding: 0 4px;
 }
 
+#launcher,
 #hardware,
 #connectivity,
 #control,
@@ -40,12 +41,27 @@ window#waybar > box {
     transition: all 0.2s ease-in-out;
 }
 
+#launcher,
 #connectivity,
 #control,
 #session {
     padding: 2px 5px;
 }
 
+#launcher label {
+    font-size: 15px;
+    min-width: 20px;
+    padding: 0 4px;
+    transition: all 0.2s ease-in-out;
+}
+
+#launcher #custom-apps,
+#custom-music.playing,
+#launcher label:hover {
+    color: @accent;
+}
+
+#launcher label:hover,
 #clock:hover,
 #custom-music:hover,
 #custom-notification:hover,
@@ -60,10 +76,6 @@ window#waybar > box {
 #session #idle_inhibitor:hover,
 #session #custom-power:hover {
     background-color: @surface1;
-}
-
-#custom-music.playing {
-    color: @accent;
 }
 
 tooltip {

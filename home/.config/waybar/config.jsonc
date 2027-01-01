@@ -10,6 +10,7 @@
         "~/.config/waybar/modules/music.jsonc",
         "~/.config/waybar/modules/window.jsonc",
         "~/.config/waybar/modules/workspaces.jsonc",
+        "~/.config/waybar/modules/group-launcher.jsonc",
         "~/.config/waybar/modules/notification.jsonc",
         "~/.config/waybar/modules/tray.jsonc",
         "~/.config/waybar/modules/network.jsonc",

@@ -1,4 +1,5 @@
 window#waybar > box,
+#launcher, #launcher label,
 #hardware, #connectivity, #control, #session,
 #workspaces, #window, #custom-music, #custom-notification, #tray, #clock,
 #hardware #cpu, #hardware #memory,

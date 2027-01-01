@@ -41,11 +41,46 @@ class MusicTests(unittest.TestCase):
     def test_only_one_music_station_per_profile(self):
         config = json.loads((BAR / "config.jsonc").read_text())
         self.assertIn("~/.config/waybar/modules/music.jsonc", config["include"])
+        self.assertIn("~/.config/waybar/modules/group-launcher.jsonc", config["include"])
+        launcher = json.loads((BAR / "modules/group-launcher.jsonc").read_text())["group/launcher"]
+        self.assertNotIn("drawer", launcher)
+        self.assertEqual(launcher["modules"], ["custom/terminal", "custom/browser",
+                                               "custom/clash-verge", "custom/files"])
         for path in (ROOT / "hosts").glob("*/waybar*.jsonc"):
             profiles = json.loads(path.read_text())
             if isinstance(profiles, dict):
                 profiles = [profiles]
-            self.assertEqual(sum(p["modules-left"].count("custom/music") for p in profiles), 1)
+            self.assertEqual(sum(p["modules-left"].count("custom/music") for p in profiles), 1, path)
+            for p in profiles:
+                self.assertNotIn("custom/music", p.get("group/launcher", launcher)["modules"])
+                left = p["modules-left"]
+                if "custom/music" in left:
+                    self.assertEqual(left.index("custom/music"), left.index("group/launcher") + 1, path)
+
+    def test_music_anchor_uses_local_workspaces_and_rendered_label(self):
+        spaces = [{"output": "HDMI-A-1", "is_focused": True},
+                  {"output": "HDMI-A-1", "is_focused": False},
+                  {"output": "eDP-1", "is_focused": False}]
+        widget = Mock()
+        layout = widget.create_pango_layout.return_value
+        layout.get_pixel_size.return_value = (155, 18)
+        with patch.dict(os.environ, WAYBAR_OUTPUT_NAME=""), \
+                patch.object(music_popup.subprocess, "check_output", return_value=json.dumps(spaces)):
+            self.assertEqual(music_popup.music_center(widget, player("browser")), 469)
+            self.assertTrue(layout.set_markup.call_args.args[0].startswith("▁" * 6))
+            layout.get_pixel_size.return_value = (8, 18)
+            self.assertEqual(music_popup.music_center(widget, None), 396)
+        with patch.object(music_popup.subprocess, "check_output", side_effect=OSError):
+            self.assertEqual(music_popup.workspace_count(), 3)
+
+    def test_music_panel_center_and_screen_edge(self):
+        panel = music_popup.Music()
+        panel.panel = Mock()
+        panel.panel.get_size_request.return_value = (352, -1)
+        panel.panel.get_allocated_width.return_value = 352
+        for width, center, left in [(1920, 497, 321), (600, 497, 238), (600, 120, 10)]:
+            panel.position(None, Mock(width=width), center)
+            panel.panel.set_margin_start.assert_called_with(left)
 
     def test_metadata_is_plain_text_and_markup_is_escaped_once(self):
         active = player("browser")

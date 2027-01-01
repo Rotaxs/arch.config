@@ -1,10 +1,13 @@
 """Waybar music station for desktop players and browser media sessions."""
+import json
+import os
 from pathlib import Path
+import subprocess
 
 from panel import GLib, Gtk, Panel, Pango, button
 from gi.repository import GdkPixbuf, Gio, GioUnix
 
-from music import Players, Status, player_name, track
+from music import Players, Status, label, player_name, track
 
 
 def timestamp(microseconds):
@@ -17,6 +20,36 @@ def text(name):
                      ellipsize=Pango.EllipsizeMode.END)
 
 
+def workspace_count():
+    try:
+        data = subprocess.check_output(["niri", "msg", "-j", "workspaces"],
+                                       stderr=subprocess.DEVNULL, timeout=0.15)
+        spaces = json.loads(data)
+        output = os.getenv("WAYBAR_OUTPUT_NAME") or next(
+            w["output"] for w in spaces if w["is_focused"])
+        return sum(w["output"] == output for w in spaces) or 3
+    except (OSError, subprocess.SubprocessError, ValueError, KeyError, StopIteration):
+        return 3
+
+
+def music_center(widget, player):
+    # Waybar doesn't pass the module rectangle. Measure the same truncated
+    # markup at the bar's font size, with six equal-width bars during playback.
+    data = label(player)
+    markup = data["text"]
+    if data["class"] == "playing":
+        markup = "▁" * 6 + markup[1:]
+    layout = widget.create_pango_layout("")
+    font = layout.get_context().get_font_description().copy()
+    font.set_absolute_size(13 * Pango.SCALE)
+    layout.set_font_description(font)
+    layout.set_markup(markup, -1)
+    # Logical pixels from style.css: bar inset, workspace box, hardware,
+    # launcher, three gaps and the music label's left padding.
+    left = 16 + (20 + 28 * workspace_count()) + 132 + 122 + 3 * 12
+    return left + 10 + layout.get_pixel_size()[0] // 2
+
+
 class Music(Panel):
     title = "音乐站"
     player = None
@@ -26,7 +59,6 @@ class Music(Panel):
 
     def build(self):
         self.panel.set_halign(Gtk.Align.START)
-        self.panel.set_margin_start(160)
         self.panel.get_style_context().add_class("music")
         self.switch = button("切换音源", self.cycle)
         self.header.add(self.switch)
@@ -66,9 +98,19 @@ class Music(Panel):
         for widget in (card, self.progress, self.transport, launch):
             widget.show_all()
         self.players = Players()
+        # Anchor once on open so changing tracks won't move a slider mid-drag.
+        center = music_center(self.panel, self.players.current())
+        self.panel.set_margin_start(max(10, center - self.panel.get_size_request()[0] // 2))
+        self.window.connect("size-allocate", self.position, center)
         self.players.changed = self.render
         self.render()
         self.timer = GLib.timeout_add(500, self.tick)
+
+    def position(self, window, allocation, center):
+        width = max(self.panel.get_size_request()[0], self.panel.get_allocated_width())
+        margin = max(10, min(center - width // 2, allocation.width - width - 10))
+        if margin != self.panel.get_margin_start():
+            self.panel.set_margin_start(margin)
 
     def launch(self):
         try:

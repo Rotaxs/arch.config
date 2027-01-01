@@ -6,6 +6,7 @@
     "modules-left": [
         "niri/workspaces",
         "group/hardware",
+        "group/launcher",
         "custom/music",
         "niri/window"
     ],

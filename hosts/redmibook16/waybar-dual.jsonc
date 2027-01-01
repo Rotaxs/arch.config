@@ -7,6 +7,7 @@
         "modules-left": [
             "niri/workspaces",
             "group/hardware",
+            "group/launcher",
             "custom/music",
             "niri/window"
         ],
@@ -28,11 +29,26 @@
         ],
         "modules-left": [
             "niri/workspaces",
+            "group/launcher",
             "niri/window"
         ],
         "modules-center": [
             "clock"
         ],
-        "modules-right": []
+        "modules-right": [],
+        "group/launcher": {
+            "orientation": "horizontal",
+            "drawer": {
+                "transition-duration": 180,
+                "transition-left-to-right": true
+            },
+            "modules": [
+                "custom/apps",
+                "custom/terminal",
+                "custom/browser",
+                "custom/clash-verge",
+                "custom/files"
+            ]
+        }
     }
 ]

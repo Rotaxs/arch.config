@@ -1,0 +1,36 @@
+{
+    "group/launcher": {
+        "orientation": "horizontal",
+        "modules": [
+            "custom/terminal",
+            "custom/browser",
+            "custom/clash-verge",
+            "custom/files"
+        ]
+    },
+    "custom/apps": {
+        "format": "󰀻",
+        "tooltip-format": "应用菜单",
+        "on-click": "niri msg action spawn -- wofi --show drun"
+    },
+    "custom/terminal": {
+        "format": "",
+        "tooltip-format": "终端",
+        "on-click": "niri msg action spawn -- \"${TERMINAL:-wezterm}\""
+    },
+    "custom/browser": {
+        "format": "",
+        "tooltip-format": "默认浏览器",
+        "on-click": "niri msg action spawn -- gtk-launch \"$(xdg-settings get default-web-browser)\""
+    },
+    "custom/clash-verge": {
+        "format": "󰄛",
+        "tooltip-format": "Clash Verge",
+        "on-click": "niri msg action spawn -- clash-verge"
+    },
+    "custom/files": {
+        "format": "",
+        "tooltip-format": "文件管理器",
+        "on-click": "niri msg action spawn -- xdg-open \"$HOME\""
+    }
+}
