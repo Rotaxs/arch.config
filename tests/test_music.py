@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 import sys
 import unittest
-from unittest.mock import Mock, patch
+from unittest.mock import Mock, call, patch
 
 ROOT = Path(__file__).resolve().parents[1]
 BAR = ROOT / "home/.config/waybar"
@@ -21,6 +21,7 @@ from gi.repository import GLib
 
 import music
 import music_popup
+import music_volume
 import spectrum
 
 
@@ -35,6 +36,71 @@ def player(name, state=music.Status.PLAYING):
         "mpris:length": GLib.Variant("x", 185_000_000),
     })
     return item
+
+
+class StreamVolumeTests(unittest.TestCase):
+    def test_only_the_selected_player_and_its_audio_process_match(self):
+        def stream(index, pid, corked=False):
+            return {"index": index, "properties": {"application.process.id": str(pid)},
+                    "corked": corked, "mute": False, "volume": {"left": {"value": 32768}}}
+
+        with patch.object(music_volume.Gio, "bus_get_sync") as bus, \
+                patch.object(music_volume, "process_id", return_value=42) as owner, \
+                patch.object(music_volume, "command") as command, \
+                patch.object(Path, "read_bytes", side_effect=lambda p: {
+                    "55": b"55 (audio) child) S 42 0", "99": b"99 (other) S 1 0",
+                }[p.parent.name], autospec=True):
+            command.return_value = json.dumps([stream(1, 99), stream(2, 42, True), stream(3, 55)])
+            self.assertEqual(music_volume.read_stream("folia"), ("3", 50, False))
+            owner.assert_called_once_with(bus.return_value, "org.mpris.MediaPlayer2.folia")
+            command.assert_called_once_with("pactl", "-f", "json", "list", "sink-inputs")
+            command.return_value = json.dumps([stream(1, 99)])
+            self.assertIsNone(music_volume.read_stream("folia"))
+            command.return_value = json.dumps([stream(2, 42), stream(3, 55)])
+            self.assertIsNone(music_volume.read_stream("folia"))
+            command.return_value = json.dumps([stream(2, 42, True)])
+            self.assertEqual(music_volume.read_stream("folia"), ("2", 50, False))
+
+    def make_volume(self):
+        with patch.object(music_volume, "Gtk"), patch.object(music_volume, "button"):
+            return music_volume.StreamVolume(Mock())
+
+    def test_switch_ignores_late_response_and_missing_stream_disables_control(self):
+        volume = self.make_volume()
+        volume.select(player("folia"))
+        old = volume.background.call_args.args[1]
+        volume.select(player("browser"))
+        volume.background.call_args.args[1](("8", 70, True))
+        old(("4", 30, False))
+        volume.scale.set_value.assert_called_with(70)
+        volume.value.set_text.assert_called_with("70%")
+        volume.refresh()
+        volume.background.call_args.args[2](RuntimeError("gone"))
+        volume.row.set_sensitive.assert_called_with(False)
+        volume.background.reset_mock()
+        volume.change(None, None, 60)
+        volume.toggle_mute()
+        volume.background.assert_not_called()
+        volume.select(None)
+        volume.row.set_visible.assert_called_with(False)
+
+    def test_drag_and_mute_only_write_to_the_selected_stream(self):
+        volume = self.make_volume()
+        volume.select(player("folia"))
+        volume.background.call_args.args[1](("7", 50, False))
+        volume.change(None, None, 52)
+        volume.change(None, None, 61)
+        volume.change(None, None, 75)
+        volume.toggle_mute()
+        with patch.object(music_volume, "command") as command:
+            for _ in range(2):
+                work, finish, _ = volume.background.call_args.args
+                finish(work())
+            self.assertEqual(command.call_args_list, [
+                call("pactl", "set-sink-input-volume", "7", "52%"),
+                call("pactl", "set-sink-input-volume", "7", "75%"),
+                call("pactl", "set-sink-input-mute", "7", "1"),
+            ])
 
 
 class MusicTests(unittest.TestCase):
@@ -151,7 +217,7 @@ class MusicTests(unittest.TestCase):
         a, b = player("one"), player("two")
         panel.players = Mock(handlers={a: [], b: []})
         panel.players.current.return_value = a
-        for name in ("switch", "status", "progress", "transport", "previous", "next",
+        for name in ("switch", "status", "volume", "progress", "transport", "previous", "next",
                      "toggle", "scale", "elapsed", "total", "song", "album", "artist", "artwork"):
             setattr(panel, name, Mock())
         panel.render()
@@ -162,11 +228,13 @@ class MusicTests(unittest.TestCase):
         panel.cycle()
         self.assertIsNone(panel.seek_timer)
         self.assertIs(panel.player, b)
+        panel.volume.select.assert_called_with(b)
         panel.players.handlers.clear()
         panel.players.current.return_value = None
         panel.render()
         panel.progress.set_visible.assert_called_with(False)
         panel.transport.set_visible.assert_called_with(False)
+        panel.volume.select.assert_called_with(None)
         panel.song.set_text.assert_called_with("暂无播放")
 
     def test_cava_pipe_handles_partial_and_batched_frames(self):

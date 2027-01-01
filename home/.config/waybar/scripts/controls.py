@@ -158,6 +158,11 @@ class Controls(Panel):
         return scale
 
 
+def volume_percent(device):
+    volumes = [v["value"] for v in device["volume"].values()]
+    return round(100 * max(volumes, default=0) / 65536)
+
+
 def audio_devices(kind):
     devices = json.loads(command("pactl", "-f", "json", "list", kind + "s"))
     devices = [d for d in devices if not d["name"].endswith(".monitor")]
@@ -180,9 +185,7 @@ class Audio(Controls):
             title, icon = ("输出", "󰕾") if kind == "sink" else ("麦克风", "󰍬")
             current = next((d for d in devices if d["name"] == default), None)
             if current:
-                volumes = [v["value"] for v in current["volume"].values()]
-                volume = round(100 * max(volumes, default=0) / 65536)
-                self.slider(title, volume, 0, lambda v, k=kind, d=default:
+                self.slider(title, volume_percent(current), 0, lambda v, k=kind, d=default:
                             ("pactl", f"set-{k}-volume", d, f"{v}%"))
                 text = "取消静音" if current["mute"] else "静音"
                 self.rows.add(button(text, lambda k=kind, d=default:

@@ -8,6 +8,7 @@ from panel import GLib, Gtk, Panel, Pango, button
 from gi.repository import GdkPixbuf, Gio, GioUnix
 
 from music import Players, Status, label, player_name, track
+from music_volume import StreamVolume
 
 
 def timestamp(microseconds):
@@ -91,6 +92,10 @@ class Music(Panel):
         self.next = self.control("next", "下一首", "skip-forward")
         self.panel.add(self.transport)
 
+        self.volume = StreamVolume(self.background)
+        self.panel.add(self.volume.row)
+        self.volume_timer = GLib.timeout_add_seconds(1, self.volume.refresh)
+
         launch = button("打开 Folia", self.launch, "option")
         launch.set_image(Gtk.Image.new_from_icon_name("folia-major", Gtk.IconSize.BUTTON))
         launch.set_always_show_image(True)
@@ -165,6 +170,7 @@ class Music(Panel):
         # Never apply a pending drag to the next track or another player.
         self.cancel_seek()
         self.player = player
+        self.volume.select(player)
         self.switch.set_visible(len(self.players.handlers) > 1)
         self.transport.set_visible(bool(player))
         self.status.set_tooltip_text(None)
@@ -224,6 +230,7 @@ class Music(Panel):
 
     def closed(self, window):
         GLib.source_remove(self.timer)
+        GLib.source_remove(self.volume_timer)
         self.cancel_seek()
         self.players.close()
         super().closed(window)
