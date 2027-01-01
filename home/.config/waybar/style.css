@@ -50,10 +50,20 @@ window#waybar > box {
 }
 
 #launcher label {
+    font-family: "JetBrainsMono Nerd Font Propo", "JetBrainsMono Nerd Font", "Symbols Nerd Font Mono";
     font-size: 15px;
     min-width: 20px;
     padding: 0 4px;
     transition: all 0.2s ease-in-out;
+}
+
+/* 按字形的可见大小微调，保持每个图标的点击区域一致。 */
+#launcher #custom-terminal {
+    font-size: 14px;
+}
+
+#launcher #custom-clash-verge {
+    font-size: 18px;
 }
 
 #launcher #custom-apps,
