@@ -1,9 +1,0 @@
-{
-    "niri/window": {
-        "format": "<span color='#e8e8e8'>󰣆</span> {title}",
-        "max-length": 35,
-        "rewrite": {
-            "": "Desktop"
-        }
-    }
-}

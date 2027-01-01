@@ -8,7 +8,6 @@
     "include": [
         "~/.config/waybar/modules/clock.jsonc",
         "~/.config/waybar/modules/music.jsonc",
-        "~/.config/waybar/modules/window.jsonc",
         "~/.config/waybar/modules/workspaces.jsonc",
         "~/.config/waybar/modules/group-launcher.jsonc",
         "~/.config/waybar/modules/notification.jsonc",

@@ -8,11 +8,6 @@
             "custom/files"
         ]
     },
-    "custom/apps": {
-        "format": "󰀻",
-        "tooltip-format": "应用菜单",
-        "on-click": "niri msg action spawn -- wofi --show drun"
-    },
     "custom/terminal": {
         "format": "",
         "tooltip-format": "终端",

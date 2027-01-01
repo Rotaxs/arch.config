@@ -1,7 +1,7 @@
 window#waybar > box,
 #launcher, #launcher label,
 #hardware, #connectivity, #control, #session,
-#workspaces, #window, #custom-music, #custom-notification, #tray, #clock,
+#workspaces, #custom-music, #custom-notification, #tray, #clock,
 #hardware #cpu, #hardware #memory,
 #connectivity #network, #connectivity #bluetooth,
 #control #pulseaudio, #control #backlight,

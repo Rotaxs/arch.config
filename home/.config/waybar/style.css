@@ -2,7 +2,6 @@
 @import "css/appearance.css";
 @import "css/hover.css";
 @import "css/workspaces.css";
-@import "css/window.css";
 @import "css/hardware.css";
 @import "css/tray.css";
 @import "css/control.css";
@@ -30,7 +29,6 @@ window#waybar > box {
 #control,
 #session,
 #workspaces,
-#window,
 #custom-music,
 #custom-notification,
 #tray,
@@ -66,15 +64,10 @@ window#waybar > box {
     font-size: 18px;
 }
 
-#launcher #custom-apps,
 #custom-music.playing,
 #launcher *:hover > label,
 #launcher label:hover {
     color: @accent;
-}
-
-#window:hover {
-    background-color: @surface1;
 }
 
 tooltip {
@@ -87,7 +80,4 @@ tooltip > box {
 }
 tooltip label {
      padding: 4px;
-}
-
-.modules-left, .modules-center, .modules-right {
 }
