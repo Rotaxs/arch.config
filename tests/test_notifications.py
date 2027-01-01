@@ -34,17 +34,10 @@ class NotificationTests(unittest.TestCase):
         self.mako = center.Mako()
 
     def test_profiles_and_actions(self):
-        self.assertIn("~/.config/waybar/modules/notification.jsonc",
-                      json.loads((BAR / "config.jsonc").read_text())["include"])
-        for path in ROOT.glob("hosts/*/waybar*.jsonc"):
-            profiles = json.loads(path.read_text())
-            for config in profiles if isinstance(profiles, list) else [profiles]:
-                right = config["modules-right"]
-                if isinstance(profiles, list) and config["output"] == "eDP-1":
-                    self.assertEqual(right, [])
-                else:
-                    self.assertEqual(right, ["tray", "custom/notification", "group/connectivity",
-                                             "group/control", "group/session"])
+        config = json.loads((BAR / "config.jsonc").read_text())
+        self.assertIn("~/.config/waybar/modules/notification.jsonc", config["include"])
+        self.assertEqual(config["modules-right"], ["tray", "custom/notification", "group/connectivity",
+                                                   "group/control", "group/session"])
         module = json.loads((BAR / "modules/notification.jsonc").read_text())["custom/notification"]
         self.assertEqual(module["on-click-right"], "makoctl mode -t dnd")
         self.assertTrue(module["on-click-middle"].endswith('notifications.py" clear'))

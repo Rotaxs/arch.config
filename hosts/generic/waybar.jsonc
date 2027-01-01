@@ -1,22 +1,6 @@
 {
     "include": [
-        "~/.config/waybar/config.jsonc"
-    ],
-    "modules-left": [
-        "niri/workspaces",
-        "group/hardware",
-        "group/launcher",
-        "custom/music",
-        "niri/window"
-    ],
-    "modules-center": [
-        "clock"
-    ],
-    "modules-right": [
-        "tray",
-        "custom/notification",
-        "group/connectivity",
-        "group/control",
-        "group/session"
+        "~/.config/waybar/config.jsonc",
+        "~/.config/waybar/modules/battery-events.jsonc"
     ]
 }

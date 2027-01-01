@@ -2,13 +2,13 @@
 """One application per session. Repeating a panel command closes it."""
 import sys
 
-from panel import CONFIG, Gdk, Gtk
+from panel import BAR_INSET, CONFIG, Gdk, Gtk
 from gi.repository import Gio
 
 # Waybar doesn't pass widget coordinates to on-click. Count logical pixels
 # from the right edge, so the tray, output width and scale don't shift anchors.
 # Capsule widths follow group-control.jsonc with typical percentage labels.
-SESSION = 16  # bar margin + padding + capsule margin
+SESSION = BAR_INSET
 CONTROL = SESSION + 116 + 12
 CONNECTIVITY = CONTROL + 118 + 12
 RIGHT_CENTERS = {

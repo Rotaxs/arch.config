@@ -13,13 +13,6 @@
             "default": ["󰂎", "󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"],
             "charging": ["󰢟", "󰢜", "󰂆", "󰂇", "󰂈", "󰢝", "󰂉", "󰢞", "󰂊", "󰂋", "󰂅"]
         },
-        "events": {
-            "on-discharging-warning": "notify-send -u normal '低电量警告'",
-            "on-discharging-critical": "notify-send -u critical '电量极低'",
-            "on-charging-100": "notify-send -u normal '电池已充满'",
-            "on-discharging": "notify-send -u normal '电源状态' '已断开外接电源'",
-            "on-charging": "notify-send -u normal '电源状态' '已连接外接电源'"
-        },
         "tooltip": true,
         "format-time": "{H} h {M} min",
         "tooltip-format": "Battery  {capacity}% · {timeTo}\nHealth  {health}%",

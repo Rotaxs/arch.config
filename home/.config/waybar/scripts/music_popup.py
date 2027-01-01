@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 import subprocess
 
-from panel import GLib, Gtk, Panel, Pango, button
+from panel import BAR_INSET, GLib, Gtk, Panel, Pango, button
 from gi.repository import GdkPixbuf, Gio, GioUnix
 
 from music import Players, Status, label, player_name, track
@@ -47,7 +47,7 @@ def music_center(widget, player):
     layout.set_markup(markup, -1)
     # Logical pixels from style.css: bar inset, workspace box, hardware,
     # launcher, three gaps and the music label's left padding.
-    left = 16 + (20 + 28 * workspace_count()) + 132 + 122 + 3 * 12
+    left = BAR_INSET + (20 + 28 * workspace_count()) + 132 + 122 + 3 * 12
     return left + 10 + layout.get_pixel_size()[0] // 2
 
 

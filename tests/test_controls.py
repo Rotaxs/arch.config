@@ -49,8 +49,8 @@ class PanelTests(unittest.TestCase):
     def test_dropdown_centers_and_edge_clamping(self):
         # Distances from the right of the bar, independent of output width.
         for name, width, gap in [
-            ("notification", 380, 212), ("wifi", 352, 168),
-            ("bluetooth", 352, 122), ("audio", 352, 54),
+            ("notification", 380, 204), ("wifi", 352, 160),
+            ("bluetooth", 352, 114), ("audio", 352, 46),
             ("brightness", 352, 10), ("power", 374, 10),
         ]:
             with self.subTest(name=name):
@@ -175,7 +175,9 @@ class PanelTests(unittest.TestCase):
                 self.assertIn("{power:", tooltip)
             else:
                 self.assertNotIn("{time}", tooltip)
-        self.assertIn("on-discharging-critical", config["events"])
+        self.assertNotIn("events", config)
+        events = json.loads((BAR / "modules/battery-events.jsonc").read_text())["battery"]["events"]
+        self.assertIn("on-discharging-critical", events)
 
     def test_backlight_presets_target_the_correct_device(self):
         panel = controls.Brightness()

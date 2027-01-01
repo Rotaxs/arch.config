@@ -13,6 +13,7 @@ from gi.repository import Gdk, GLib, Gtk, GtkLayerShell as Layer, Pango
 CONFIG = Path(__file__).resolve().parents[2]
 ERRORS = (OSError, RuntimeError, ValueError, subprocess.SubprocessError, GLib.Error)
 EDGE_GAP = 10
+BAR_INSET = 8  # 4px bar padding + 4px outer capsule margin in style.css.
 
 
 def clear(box):

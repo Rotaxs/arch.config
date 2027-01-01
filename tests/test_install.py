@@ -204,6 +204,22 @@ class InstallTest(unittest.TestCase):
                                            env=dict(self.env, OUTPUTS=json.dumps(outputs)), text=True)
             self.assertEqual(Path(proc.strip()).resolve(), ROOT / "hosts" / result)
 
+    def test_waybar_shared_layout(self):
+        # Every output uses the same layout. Only one sends battery alerts.
+        common = "~/.config/waybar/config.jsonc"
+        alerts = "~/.config/waybar/modules/battery-events.jsonc"
+        for path in ROOT.glob("hosts/*/waybar*.jsonc"):
+            config = json.loads(path.read_text())
+            profiles = config if isinstance(config, list) else [config]
+            self.assertEqual(sum(p["include"].count(alerts) for p in profiles), 1, path)
+            for profile in profiles:
+                self.assertEqual(set(profile) - {"output"}, {"include"}, path)
+                self.assertEqual([f for f in profile["include"] if f != alerts], [common], path)
+        layout = json.loads((ROOT / "home/.config/waybar/config.jsonc").read_text())
+        self.assertEqual(layout["modules-left"], ["niri/workspaces", "group/hardware",
+                                                  "group/launcher", "custom/music"])
+        self.assertEqual(layout["modules-center"], ["clock"])
+
     def test_dynamic_inventory(self):
         # No edits to the installer or documentation when adding a module or host.
         packages = self.home / "packages"

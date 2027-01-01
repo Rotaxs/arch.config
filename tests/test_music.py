@@ -112,16 +112,10 @@ class MusicTests(unittest.TestCase):
         self.assertNotIn("drawer", launcher)
         self.assertEqual(launcher["modules"], ["custom/terminal", "custom/browser",
                                                "custom/clash-verge", "custom/files"])
-        for path in (ROOT / "hosts").glob("*/waybar*.jsonc"):
-            profiles = json.loads(path.read_text())
-            if isinstance(profiles, dict):
-                profiles = [profiles]
-            self.assertEqual(sum(p["modules-left"].count("custom/music") for p in profiles), 1, path)
-            for p in profiles:
-                self.assertNotIn("custom/music", p.get("group/launcher", launcher)["modules"])
-                left = p["modules-left"]
-                if "custom/music" in left:
-                    self.assertEqual(left.index("custom/music"), left.index("group/launcher") + 1, path)
+        self.assertNotIn("custom/music", launcher["modules"])
+        left = config["modules-left"]
+        self.assertEqual(left.count("custom/music"), 1)
+        self.assertEqual(left.index("custom/music"), left.index("group/launcher") + 1)
 
     def test_music_anchor_uses_local_workspaces_and_rendered_label(self):
         spaces = [{"output": "HDMI-A-1", "is_focused": True},
@@ -132,10 +126,10 @@ class MusicTests(unittest.TestCase):
         layout.get_pixel_size.return_value = (155, 18)
         with patch.dict(os.environ, WAYBAR_OUTPUT_NAME=""), \
                 patch.object(music_popup.subprocess, "check_output", return_value=json.dumps(spaces)):
-            self.assertEqual(music_popup.music_center(widget, player("browser")), 469)
+            self.assertEqual(music_popup.music_center(widget, player("browser")), 461)
             self.assertTrue(layout.set_markup.call_args.args[0].startswith("▁" * 6))
             layout.get_pixel_size.return_value = (8, 18)
-            self.assertEqual(music_popup.music_center(widget, None), 396)
+            self.assertEqual(music_popup.music_center(widget, None), 388)
         with patch.object(music_popup.subprocess, "check_output", side_effect=OSError):
             self.assertEqual(music_popup.workspace_count(), 3)
 

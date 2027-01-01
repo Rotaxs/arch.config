@@ -2,7 +2,7 @@
     "layer": "top",
     "position": "top",
     "spacing": 4,
-    "margin": "2px, 8px, 0px, 8px",
+    "margin-top": 2,
     "reload_style_on_change": true,
 
     "include": [
@@ -23,5 +23,22 @@
         "~/.config/waybar/modules/power.jsonc",
         "~/.config/waybar/modules/group-hardware.jsonc",
         "~/.config/waybar/modules/group-control.jsonc"
+    ],
+
+    "modules-left": [
+        "niri/workspaces",
+        "group/hardware",
+        "group/launcher",
+        "custom/music"
+    ],
+    "modules-center": [
+        "clock"
+    ],
+    "modules-right": [
+        "tray",
+        "custom/notification",
+        "group/connectivity",
+        "group/control",
+        "group/session"
     ]
 }
