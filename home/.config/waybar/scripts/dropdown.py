@@ -5,6 +5,21 @@ import sys
 from panel import CONFIG, Gdk, Gtk
 from gi.repository import Gio
 
+# Waybar doesn't pass widget coordinates to on-click. Count logical pixels
+# from the right edge, so the tray, output width and scale don't shift anchors.
+# Capsule widths follow group-control.jsonc with typical percentage labels.
+SESSION = 16  # bar margin + padding + capsule margin
+CONTROL = SESSION + 116 + 12
+CONNECTIVITY = CONTROL + 118 + 12
+RIGHT_CENTERS = {
+    "power": SESSION + 14,
+    "brightness": CONTROL + 32,
+    "audio": CONTROL + 86,
+    "bluetooth": CONNECTIVITY + 24,
+    "wifi": CONNECTIVITY + 70,
+    "notification": CONNECTIVITY + 102 + 12 + 14,
+}
+
 
 def panels():
     from wifi_popup import Popup
@@ -18,7 +33,7 @@ def panels():
             "brightness": Brightness, "power": Power, "calendar": Calendar}
 
 
-def toggle(app, kind):
+def toggle(app, kind, right_center=None):
     active = getattr(app, "current", None)
     if active and not active.destroyed:
         active.window.destroy()
@@ -26,6 +41,8 @@ def toggle(app, kind):
             return
     app.current = kind()
     app.current.open(app)
+    if right_center is not None:
+        app.current.anchor(right_center, from_right=True)
 
 
 def startup(app):
@@ -40,7 +57,7 @@ def command(app, cmd):
     options = panels()
     if len(args) != 2 or args[1] not in options:
         return 2
-    toggle(app, options[args[1]])
+    toggle(app, options[args[1]], RIGHT_CENTERS.get(args[1]))
     return 0
 
 

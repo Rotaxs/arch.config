@@ -12,6 +12,7 @@ from gi.repository import Gdk, GLib, Gtk, GtkLayerShell as Layer, Pango
 
 CONFIG = Path(__file__).resolve().parents[2]
 ERRORS = (OSError, RuntimeError, ValueError, subprocess.SubprocessError, GLib.Error)
+EDGE_GAP = 10
 
 
 def clear(box):
@@ -60,8 +61,8 @@ class Panel:
         window.connect("destroy", self.closed)
 
         self.panel = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, name="control-panel",
-                             halign=Gtk.Align.END, valign=Gtk.Align.START,
-                             margin_top=6, margin_end=10, width_request=352, spacing=8)
+                             halign=Gtk.Align.CENTER, valign=Gtk.Align.START,
+                             margin_top=6, width_request=352, spacing=8)
         window.add(self.panel)
         self.header = Gtk.Box(spacing=10, name="header")
         self.header.add(Gtk.Label(label=self.title, name="title"))
@@ -81,6 +82,32 @@ class Panel:
         window.show_all()
         self.scroll.hide()
         self.build()
+
+    def anchor(self, center, *, from_right=False):
+        self.panel.set_halign(Gtk.Align.END if from_right else Gtk.Align.START)
+        # Before layer-shell's first configure the window is only as wide as
+        # the panel. Use the requested width alone for the initial placement.
+        self.position(center, from_right)
+
+        def update():
+            if not self.destroyed:
+                self.position(center, from_right, self.window.get_allocated_width())
+
+        # Changing margins inside size-allocate can stall subsequent GTK
+        # layouts, including the rows arriving from asynchronous refreshes.
+        self.window.connect("size-allocate", lambda *_: GLib.idle_add(update))
+
+    def position(self, center, from_right, available=None):
+        width = max(self.panel.get_size_request()[0], self.panel.get_allocated_width())
+        margin = center - width // 2
+        if available is not None:
+            margin = min(margin, available - width - EDGE_GAP)
+        margin = max(EDGE_GAP, margin)
+        if from_right:
+            if margin != self.panel.get_margin_end():
+                self.panel.set_margin_end(margin)
+        elif margin != self.panel.get_margin_start():
+            self.panel.set_margin_start(margin)
 
     def refresh_button(self, callback):
         self.refresh = button("刷新", callback)

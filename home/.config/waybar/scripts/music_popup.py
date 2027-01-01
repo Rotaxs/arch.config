@@ -59,7 +59,6 @@ class Music(Panel):
     cover_uri = None
 
     def build(self):
-        self.panel.set_halign(Gtk.Align.START)
         self.panel.get_style_context().add_class("music")
         self.switch = button("切换音源", self.cycle)
         self.header.add(self.switch)
@@ -104,18 +103,10 @@ class Music(Panel):
             widget.show_all()
         self.players = Players()
         # Anchor once on open so changing tracks won't move a slider mid-drag.
-        center = music_center(self.panel, self.players.current())
-        self.panel.set_margin_start(max(10, center - self.panel.get_size_request()[0] // 2))
-        self.window.connect("size-allocate", self.position, center)
+        self.anchor(music_center(self.panel, self.players.current()))
         self.players.changed = self.render
         self.render()
         self.timer = GLib.timeout_add(500, self.tick)
-
-    def position(self, window, allocation, center):
-        width = max(self.panel.get_size_request()[0], self.panel.get_allocated_width())
-        margin = max(10, min(center - width // 2, allocation.width - width - 10))
-        if margin != self.panel.get_margin_start():
-            self.panel.set_margin_start(margin)
 
     def launch(self):
         try:

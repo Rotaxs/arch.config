@@ -28,8 +28,6 @@ class Calendar(Panel):
     title = "日历"
 
     def build(self):
-        self.panel.set_halign(Gtk.Align.CENTER)
-        self.panel.set_margin_end(0)
         self.calendar = Gtk.Calendar(show_heading=False, show_week_numbers=False)
         nav = Gtk.Box(name="calendar-nav", homogeneous=True, spacing=16)
         self.year_label = self.selector(nav, "年", 12)

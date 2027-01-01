@@ -145,7 +145,7 @@ class MusicTests(unittest.TestCase):
         panel.panel.get_size_request.return_value = (352, -1)
         panel.panel.get_allocated_width.return_value = 352
         for width, center, left in [(1920, 497, 321), (600, 497, 238), (600, 120, 10)]:
-            panel.position(None, Mock(width=width), center)
+            panel.position(center, from_right=False, available=width)
             panel.panel.set_margin_start.assert_called_with(left)
 
     def test_metadata_is_plain_text_and_markup_is_escaped_once(self):

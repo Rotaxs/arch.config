@@ -22,6 +22,7 @@ import bluetooth_popup as bt
 import bluez
 import controls
 import dropdown
+from panel import GLib, Gtk, Panel
 import power_popup as power
 
 
@@ -44,6 +45,63 @@ class PanelTests(unittest.TestCase):
                                         for kind in dropdown.panels()})
         self.assertIn("set-mute", configs["pulseaudio"]["on-click-right"])
         self.assertIn("brightness.sh", configs["backlight"]["on-scroll-up"])
+
+    def test_dropdown_centers_and_edge_clamping(self):
+        # Distances from the right of the bar, independent of output width.
+        for name, width, gap in [
+            ("notification", 380, 212), ("wifi", 352, 168),
+            ("bluetooth", 352, 122), ("audio", 352, 54),
+            ("brightness", 352, 10), ("power", 374, 10),
+        ]:
+            with self.subTest(name=name):
+                cmd = Mock()
+                cmd.get_arguments.return_value = ["dropdown.py", name]
+                app = SimpleNamespace()
+                with patch.object(Panel, "open") as opened:
+                    opened.side_effect = lambda _: self.prepare_overlay(app.current, width)
+                    self.assertEqual(dropdown.command(app, cmd), 0)
+                panel = app.current
+                panel.panel.set_halign.assert_called_once_with(Gtk.Align.END)
+                panel.panel.set_margin_end.assert_called_once_with(gap)
+                self.assertEqual(panel.window.connect.call_args.args[0], "size-allocate")
+
+    @staticmethod
+    def prepare_overlay(panel, width):
+        panel.panel, panel.window = Mock(), Mock()
+        panel.panel.get_size_request.return_value = (width, -1)
+        # The initial GTK allocation is only the panel width, before the
+        # compositor configures the full-screen layer surface.
+        panel.panel.get_allocated_width.return_value = width
+        panel.window.get_allocated_width.return_value = width
+        panel.window.get_allocation.return_value = Mock(width=width)
+
+    def test_resize_defers_margin_changes_until_after_allocation(self):
+        panel = Panel()
+        self.prepare_overlay(panel, 352)
+        panel.anchor(344, from_right=True)
+        panel.panel.set_margin_end.assert_called_once_with(168)
+        resize = panel.window.connect.call_args.args[1]
+        panel.panel.get_margin_end.return_value = 168
+        panel.panel.set_margin_end.reset_mock()
+
+        with patch.object(GLib, "idle_add") as idle:
+            panel.panel.get_allocated_width.return_value = 400
+            panel.window.get_allocated_width.return_value = 1280
+            resize(panel.window, Mock(width=1280))
+            panel.panel.set_margin_end.assert_not_called()
+            idle.call_args.args[0]()
+            panel.panel.set_margin_end.assert_called_once_with(144)
+
+            panel.window.get_allocated_width.return_value = 480
+            resize(panel.window, Mock(width=480))
+            idle.call_args.args[0]()
+            panel.panel.set_margin_end.assert_called_with(70)
+
+            resize(panel.window, Mock(width=480))
+            panel.closed(panel.window)
+            panel.panel.set_margin_end.reset_mock()
+            idle.call_args.args[0]()
+            panel.panel.set_margin_end.assert_not_called()
 
     def test_clock_hover_and_calendar(self):
         clock = json.loads((BAR / "modules/clock.jsonc").read_text())["clock"]
